@@ -153,7 +153,13 @@ export const grapeYojo: CardScripts = {
     },
     y_54: { keywords: ['charge'], onPlay(ctx) { ctx.queue('discard'); ctx.queue('draw', { count: (ctx.me.skillHistory ?? []).some(index => index > 0) ? 1 : 3 }); } },
     // 初期値は、その時点の使用回数制限（いのまこのパッシブで増えた分を含む）。回数制限のないスキルは変わらない。
-    y_55: { onPlay: ctx => { ctx.me.skills = skillLimits(ctx.me, ctx.catalog); } },
+    // ダブルプレイアブルでは控えのプレイアブルのスキルも戻す（2026-11-29 ユーザー指定）。
+    y_55: {
+        onPlay(ctx) {
+            ctx.me.skills = skillLimits(ctx.me, ctx.catalog);
+            if (ctx.me.reserve) ctx.me.reserve.skills = skillLimits(ctx.me, ctx.catalog, ctx.me.reserve.playable);
+        },
+    },
     y_56: { keywords: ['taunt'], onPlay: ctx => step(ctx, 'exile', { count: 2 }), effect: (ctx, t) => exileDecks(ctx, t, true) },
     y_57: { keywords: ['hide'], onPlay(ctx) { ctx.queue('discard'); ctx.queue('draw'); }, onDiscarded: ctx => ctx.queue('randomDamage', { amount: 3 }) },
     y_58: { keywords: ['guard'], onDefend: (ctx, attacker) => ctx.buff(attacker, -2, -2) },

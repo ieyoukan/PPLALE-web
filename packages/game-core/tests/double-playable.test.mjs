@@ -82,6 +82,26 @@ test('いのまこ in reserve adds its use to the shared common skill but makes 
   assert.equal(s.players[0].skills[0], 3);
 });
 
+test('あみの (y_55) restores the uses of both playables; レンテ (y_110) can take from the reserve', () => {
+  let s = withReserve(arena({ me: { playable: 'p_1', hand: ['y_55'], pp: 12 } }), 0, 'p_0');
+  const p = s.players[0];
+  p.skills = p.skills.map(() => 0);
+  p.reserve.skills = p.reserve.skills.map(() => 0);
+  s = playFirst(s, 'y_55');
+  assert.deepEqual(s.players[0].skills, skillLimits(s.players[0], catalog));
+  assert.deepEqual(s.players[0].reserve.skills, skillLimits(s.players[0], catalog, 'p_0'));
+
+  s = withReserve(arena({ me: { hand: ['y_110'], pp: 12, ppBonus: 10 }, foe: { playable: 'p_1' } }), 1, 'p_0');
+  s = playFirst(s, 'y_110');
+  const ids = s.pending.options.map(option => option.id);
+  assert.ok(ids.includes('0') && ids.includes('r1'), 'the front skills and the reserve\'s 固有スキル');
+  assert.ok(!ids.includes('r0'), 'the shared common skill is offered once');
+  const before = s.players[1].reserve.skills[1];
+  s = choose(s, 'r1');
+  assert.equal(s.players[1].reserve.skills[1], before - 1);
+  assert.deepEqual(s.players[0].extraSkills, [{ playable: 'p_0', index: 1, uses: 1 }]);
+});
+
 test('a saved match keeps the reserve and the rule', () => {
   const opening = newGame([deck, deck], catalog, engineRules({ doublePlayable: true, firstSeat: 0 }), 3);
   assert.deepEqual(restoreGame(JSON.parse(JSON.stringify(opening)), catalog), opening);

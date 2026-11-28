@@ -2,6 +2,7 @@
 // 読み方を決めきれない文は docs/open-questions.md の「5. メロン」に、今の実装とともにまとめてある。
 import type { CardContext } from '../effects/context.ts';
 import type { CardScripts } from './types.ts';
+import type { Player } from '../model.ts';
 import { attackOf, availablePpMaximum, costOf, hpOf } from '../core/cards.ts';
 import { selectable } from '../effects/targets.ts';
 import { skillsFor } from '../playables/skills.ts';
@@ -41,6 +42,14 @@ function finishChori(ctx: CardContext, target: string, exiled: boolean) {
     if (!ctx.foe.field.includes(target)) return;
     ctx.queue(exiled ? 'exile' : 'immobilize', { target, candidates: [target], selected: true, amount: 1 });
 }
+
+/** The skills レンテ can take from `foe`: the front playable's, then the reserve's 固有スキル (ダブルプレイアブル). */
+function takeableSkills(foe: Player) {
+    const sources = [{ prefix: '', playable: foe.playable, left: foe.skills, from: 0 }, ...(foe.reserve ? [{ prefix: 'r', playable: foe.reserve.playable, left: foe.reserve.skills, from: 1 }] : [])];
+    return sources.flatMap(({ prefix, playable, left, from }) => skillsFor(playable).flatMap((skill, index) =>
+        index >= from && skill.uses !== undefined && !skill.reaction && !skill.mp && left[index] > 0 ? [{ id: `${prefix}${index}`, playable, index, skill, left }] : []));
+}
+const takeCost = (foe: Player, id: string) => takeableSkills(foe).find(c => c.id === id)?.skill.cost ?? 0;
 
 export const melonYojo: CardScripts = {
     // y_65 みか: うさぎ / ラビットのカードをデッキから手札に加える。手札のうさぎ / ラビット1枚を公開してコスト0。
@@ -511,18 +520,20 @@ export const melonYojo: CardScripts = {
         onPlay: ctx => step(ctx, 'take'),
         effect(ctx, t) {
             // Only a skill with uses left can lose one. Reaction skills and MP skills cannot be used by the taker.
-            const skills = skillsFor(ctx.foe.playable);
-            const takeable = skills.flatMap((skill, index) => skill.uses !== undefined && !skill.reaction && !skill.mp && ctx.foe.skills[index] > 0 ? [index] : []);
-            if (!takeable.length) return;
-            if (!t.target) return ctx.ask('奪う相手のスキルを選んでください', takeable.map(index => ({ id: String(index), label: `${skills[index].name}（${skills[index].cost}PP・残り${ctx.foe.skills[index]}回）` })), t);
-            const index = Number(t.target), playable = ctx.foe.playable;
-            ctx.foe.skills[index]--;
+            // ダブルプレイアブル: the reserve's 固有スキル can be taken too (its common skill is the front's, shared).
+            const choices = takeableSkills(ctx.foe);
+            if (!choices.length) return;
+            if (!t.target) return ctx.ask('奪う相手のスキルを選んでください', choices.map(c => ({ id: c.id, label: `${c.skill.name}（${c.skill.cost}PP・残り${c.left[c.index]}回）` })), t);
+            const choice = choices.find(c => c.id === t.target);
+            if (!choice) return;
+            const { index, playable } = choice;
+            choice.left[index]--;
             const owned = ctx.me.extraSkills?.find(entry => entry.playable === playable && entry.index === index);
             if (owned) owned.uses++;
             else ctx.me.extraSkills = [...(ctx.me.extraSkills ?? []), { playable, index, uses: 1 }];
-            ctx.note(`${skills[index].name}を奪いました`);
+            ctx.note(`${choice.skill.name}を奪いました`);
         },
-        cpu: { choose: (ctx, _t, options) => [...options].sort((a, b) => skillsFor(ctx.foe.playable)[Number(b)].cost - skillsFor(ctx.foe.playable)[Number(a)].cost)[0] },
+        cpu: { choose: (ctx, _t, options) => [...options].sort((a, b) => takeCost(ctx.foe, b) - takeCost(ctx.foe, a))[0] },
     },
     // y_111 まめろん: 防衛。色おに（メロン）。空腹状態なら効果で破壊されない。攻撃時と被攻撃時、0/+2。
     y_111: {
