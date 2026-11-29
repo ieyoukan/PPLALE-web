@@ -1,6 +1,7 @@
 // ルームの複数の卓：卓の増減、卓の移動、卓ごとの対戦・勝敗・CPU・送信。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { legalMoves } from '@pplale/game-core';
 import { MAX_TABLES } from '@pplale/game-core/room';
 import type { Entered } from '@pplale/game-core/room';
 import { catalog } from '../src/catalog.ts';
@@ -148,4 +149,40 @@ test('tables: a CPU plays at the second table on its own, and a move there is no
     assert.equal(alice.latest().game, null);
     assert.ok(alice.views.length - seen <= 2, `the first table got ${alice.views.length - seen} views`);
     await served.close();
+});
+
+test('tables: each table keeps the trend of its match, and whoever comes to look sees it from the start', () => {
+    const { room, owner, guest, third, as, everyone } = gathering();
+    as(owner)({ action: 'addTable' });
+    as(guest)({ action: 'look', table: 1 });
+    as(guest)({ action: 'sit', seat: 0 });
+    as(third)({ action: 'look', table: 1 });
+    as(third)({ action: 'sit', seat: 1 });
+    as(guest)({ action: 'ready', deck });
+    as(third)({ action: 'ready', deck });
+    const members = [guest, third];
+    // Moves until the match has been played for a while.
+    for (let step = 0; step < 200; step++) {
+        const state = tableAt(room, 1)!.state!;
+        if (state.phase === 'playing' && (tableAt(room, 1)!.trend?.points.length ?? 0) >= 4) break;
+        const side = state.pending?.task.actor ?? state.active;
+        const moves = legalMoves(state, side, catalog).length ? legalMoves(state, side, catalog) : legalMoves(state, (1 - side) as 0 | 1, catalog);
+        const { command } = moves[(step * 17 + 3) % moves.length];
+        as(members[command.actor])({ action: 'command', command, revision: state.revision });
+    }
+    const { trend, record } = tableAt(room, 1)!;
+    assert.equal(trend!.match, record!.id);
+    assert.ok(trend!.points.length >= 4);
+    assert.ok(trend!.points.every(([revision, win, order, turn], index, all) =>
+        (!index || revision > all[index - 1][0]) && win >= 0 && win <= 1000 && (order === 0 || order === 1) && turn >= 0));
+    assert.equal(room.trend, undefined, 'the first table has no match');
+    // The owner looks at the second table only now, and sees the whole trend.
+    as(owner)({ action: 'look', table: 1 });
+    assert.deepEqual(plazaView(room, owner, everyone, catalog).trend, trend!.points);
+    assert.equal(plazaView(room, guest, everyone, catalog).trend?.length, trend!.points.length);
+    // A new match starts a new trend.
+    as(guest)({ action: 'resign' });
+    as(guest)({ action: 'rematch' });
+    as(third)({ action: 'rematch' });
+    if (tableAt(room, 1)!.status === 'playing') assert.equal(plazaView(room, owner, everyone, catalog).trend, undefined);
 });

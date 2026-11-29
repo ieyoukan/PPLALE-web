@@ -1,7 +1,7 @@
 import { createValueEvaluator, valueModel } from '@pplale/game-core/ai';
-import { HIDDEN_CARD, viewFor } from '@pplale/game-core';
+import { HIDDEN_CARD, turnOf, viewFor } from '@pplale/game-core';
 import type { Catalog } from '@pplale/game-core';
-import type { RoomView } from '@pplale/game-core/room';
+import type { RoomTrendPoint, RoomView } from '@pplale/game-core/room';
 import type { Room } from './rooms.ts';
 
 const evaluate = createValueEvaluator(valueModel);
@@ -19,4 +19,24 @@ export function publicAssessment(room: Room, catalog: Catalog): RoomView['assess
     estimates.set(key, result);
     if (estimates.size > 500) estimates.delete(estimates.keys().next().value!);
     return result;
+}
+
+/** At most this many points per match (a long match keeps its latest ones). */
+const TREND_LIMIT = 2000;
+/**
+ * Adds the table's position now to the trend of its match (a new match starts a new one). Only while it is
+ * being played, as the board shows it; called after every change of a table.
+ */
+export function noteTrend(table: Room, catalog: Catalog) {
+    const state = table.state, match = table.record?.id;
+    if (!state || !match) { delete table.trend; return; }
+    if (table.trend?.match !== match) table.trend = { match, points: [] };
+    const assessment = publicAssessment(table, catalog);
+    if (!assessment || state.phase !== 'playing') return;
+    const { points } = table.trend;
+    const turn = turnOf(state), point: RoomTrendPoint = [state.revision, Math.round(assessment.win * 1000), turn.order === 'first' ? 0 : 1, turn.number];
+    const last = points.at(-1);
+    if (last && last[0] >= point[0]) return;
+    points.push(point);
+    if (points.length > TREND_LIMIT) points.splice(0, points.length - TREND_LIMIT);
 }

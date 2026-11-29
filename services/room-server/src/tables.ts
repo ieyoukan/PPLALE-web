@@ -4,7 +4,7 @@
 import type { Room, Table } from './rooms.ts';
 
 /** 卓ごとに持つ項目。これ以外（ID・ルール・在室情報など）はルーム全体で1つ。 */
-const TABLE_FIELDS = ['turnClock', 'discardedMatch', 'record', 'status', 'match', 'seats', 'state', 'last', 'resigned', 'away', 'changed'] as const satisfies readonly (keyof Table)[];
+const TABLE_FIELDS = ['turnClock', 'discardedMatch', 'record', 'status', 'match', 'seats', 'state', 'last', 'resigned', 'away', 'changed', 'trend'] as const satisfies readonly (keyof Table)[];
 
 export const tableCount = (room: Room) => 1 + (room.tables?.length ?? 0);
 /** 卓の番号（0から）。範囲外はnull。 */

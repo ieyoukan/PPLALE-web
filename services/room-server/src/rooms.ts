@@ -8,7 +8,7 @@ import { SLEEVES, applyCommand, decideMatch, engineRules, newGame, other, viewFo
 import type { Catalog, CpuLevel, Deck, GameState, Side } from '@pplale/game-core';
 import { MAX_NAME_LENGTH, parseRoomRules, roomDeckErrors } from '@pplale/game-core/room';
 import type { MatchEnd } from '@pplale/game-core/history';
-import type { LastCommand, RoomCommand, RoomInfo, RoomRules, RoomStatus, RoomTurnClock, RoomView } from '@pplale/game-core/room';
+import type { LastCommand, RoomCommand, RoomInfo, RoomRules, RoomStatus, RoomTrendPoint, RoomTurnClock, RoomView } from '@pplale/game-core/room';
 import { syncTurnClock, turnTimeoutCommand } from './turn-clock.ts';
 import type { Plaza } from './plaza.ts';
 
@@ -47,6 +47,8 @@ export interface Table {
     away?: [number | null, number | null];
     /** この卓が最後に変わったときのルームのversion。変わっていない卓の表示を送り直さないために使う。 */
     changed?: number;
+    /** 今の対戦の形勢の推移（`record.id` の対戦のもの）。途中から見た人・卓を移ってきた人にも最初から見せる。 */
+    trend?: { match: string; points: RoomTrendPoint[] };
 }
 export interface Room extends Table {
     id: string;

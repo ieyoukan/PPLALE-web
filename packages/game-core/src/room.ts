@@ -13,6 +13,8 @@ import type { PlayPerformance, PlayReport, ServerTiming } from './performance.ts
 // ルームのルール：使用できるカードと観戦の可否。
 export { describeMatchRules, describePlayRules, engineRules, fruitNames, fruits, OFFICIAL_OPENING_HAND, officialPlay, playableNow } from './rules.ts';
 export type { Fruit, MatchRules, PlayRules } from './rules.ts';
+/** 形勢の1点：[盤面のrevision, 先攻側（席0）の勝率×1000の整数, 手番（0=先攻・1=後攻）, そのターン数]。 */
+export type RoomTrendPoint = [revision: number, win: number, order: 0 | 1, turn: number];
 export { championOf, matchPlayers, matchState, newTournament, roundName, TOURNAMENT_SIZE, winnerOf } from './tournament.ts';
 export type { PlazaTournament, TournamentEntrant, TournamentMatch, TournamentMatchState } from './tournament.ts';
 import type { PlazaTournament } from './tournament.ts';
@@ -84,6 +86,11 @@ export interface RoomView {
     replayId?: string;
     /** 未公開手札を除いた盤面評価。対戦者・観戦者で同じ値を使う。 */
     assessment?: { win: number; method: 'public-position-value-v1' };
+    /**
+     * 今の対戦の形勢の推移（`assessment` と同じ評価）を最初から。途中から見た人・卓を移ってきた人も同じグラフを見る。
+     * 集まって遊ぶルームの卓だけで返す。
+     */
+    trend?: RoomTrendPoint[];
     status: RoomStatus;
     /** このルームの試合番号。番号が変われば別の対戦。 */
     match: number;

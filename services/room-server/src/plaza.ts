@@ -7,7 +7,7 @@ import { DEFAULT_VISIBILITY, MAX_MEMBERS, MAX_PLAZA_RESULTS, MAX_ROOM_NAME_LENGT
 import type { PlazaResult, PlazaTableView, PlazaTournament, RoomChatMessage } from '@pplale/game-core/room';
 import type { RoomInfo, RoomRules, RoomView, RoomVisibility } from '@pplale/game-core/room';
 import type { MatchEnd } from '@pplale/game-core/history';
-import { publicAssessment } from './public-assessment.ts';
+import { noteTrend, publicAssessment } from './public-assessment.ts';
 import { RoomError, applyMatchCommand, command, deck, expireTurn, giveUp, hash, playerName, side, startMatch } from './rooms.ts';
 import type { Outcome, Room, Seat, Table } from './rooms.ts';
 import { emptyTable, focus, tableAt, tableCount, tableIndexes, withTable } from './tables.ts';
@@ -332,6 +332,7 @@ function changeTable<T>(room: Room, index: number, catalog: Catalog, now: number
         const value = change(table);
         ended = before === 'playing' && table.status === 'finished' && !!table.record && !!table.state;
         syncTurnClock(table, now);
+        noteTrend(table, catalog);
         return value;
     });
     if (ended) {
@@ -766,6 +767,7 @@ export function plazaView(room: Room, id: string, online: ReadonlySet<string>, c
         ...(seated && seats[mine]!.deck && { ownDeck: seats[mine]!.deck! }),
         status, match, ...(record && { matchId: record.id }), rules, players, game: state && viewFor(state, seated ? mine as Side : 'spectator'), last, resigned,
         assessment: publicAssessment(table, catalog),
+        ...(table.trend?.match === record?.id && table.trend?.points.length && { trend: table.trend.points }),
         ...(status === 'finished' && record && seated && { replayId: record.id }),
         ...(turnClock && { turnClock, serverNow: Date.now() }),
         plaza: {

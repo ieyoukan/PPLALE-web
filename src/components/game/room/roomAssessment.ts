@@ -5,8 +5,14 @@ import type { AssessedPoint } from '../board/assess';
 const STORAGE_KEY = 'pplale-room-assessment-v1';
 const LIMIT = 5000;
 
+/** The server's trend of the match (a table of a plaza room keeps it from the first move). */
+const fromTrend = (trend: NonNullable<RoomView['trend']>): AssessedPoint[] =>
+  trend.map(([index, win, order, number]) => ({ index, win: win / 1000, turn: { order: order ? 'second' : 'first', number } }));
+
 /** Only the public percentage and turn are retained; no hands, decks or commands enter this cache. */
 export function appendRoomAssessment(points: AssessedPoint[], view: RoomView): AssessedPoint[] {
+  // Where the server keeps the trend, it is the whole story: the same for everyone, whenever they came.
+  if (view.trend) return fromTrend(view.trend).slice(-LIMIT);
   const { game, assessment } = view;
   if (!game || game.phase !== 'playing' || !assessment || !Number.isFinite(assessment.win) || assessment.win < 0 || assessment.win > 1) return points;
   const point = { index: game.revision, win: assessment.win, turn: turnOf(game) };
@@ -16,6 +22,7 @@ export function appendRoomAssessment(points: AssessedPoint[], view: RoomView): A
 }
 
 export function readRoomAssessment(view: RoomView): AssessedPoint[] {
+  if (view.trend) return appendRoomAssessment([], view);
   let points: AssessedPoint[] = [];
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
