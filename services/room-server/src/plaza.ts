@@ -744,8 +744,15 @@ export function plazaView(room: Room, id: string, online: ReadonlySet<string>, c
     const index = member ? tableOf(room, member) : 0, count = tableCount(room);
     const table = focus(room, index), { version, rules } = room, { status, match, last, resigned, seats, state, record, turnClock } = table;
     const mine = seats.findIndex(seat => seat?.member === id), seated = mine >= 0;
+    const now = Date.now();
+    // Just gone: the time it went is noted on the next tidy, which sends no new view (who is online is unchanged).
+    const awayLeft = (memberId: string) => {
+        const entry = plaza.members.find(other => other.id === memberId);
+        return entry && Math.max(0, MEMBER_GRACE - (now - (entry.away ?? now)));
+    };
     const players = seats.map((seat, side) => seat && {
         name: seat.name, ...(seat.profileId && { profileId: seat.profileId }), ready: seat.ready, online: !!seat.cpu || online.has(seat.member!),
+        ...(seat.member && !online.has(seat.member) && awayLeft(seat.member) !== undefined && { awayLeftMs: awayLeft(seat.member)! }),
         ...(seat.left && { left: true }), ...((side === mine || seat.cpu) && seat.deck && { deck: seat.deck.name }),
         ...(seat.deck?.sleeve && seat.deck.sleeve !== 'red' && { sleeve: seat.deck.sleeve }),
         ...(seat.member && { member: seat.member }), ...(seat.cpu && { cpu: seat.cpu }),

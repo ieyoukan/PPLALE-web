@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legalMoves } from '@pplale/game-core';
-import { MAX_TABLES } from '@pplale/game-core/room';
+import { MAX_TABLES, MEMBER_GRACE } from '@pplale/game-core/room';
 import type { Entered } from '@pplale/game-core/room';
 import { catalog } from '../src/catalog.ts';
 import { actPlaza, admit, createPlaza, plazaView } from '../src/plaza.ts';
@@ -185,4 +185,22 @@ test('tables: each table keeps the trend of its match, and whoever comes to look
     as(guest)({ action: 'rematch' });
     as(third)({ action: 'rematch' });
     if (tableAt(room, 1)!.status === 'playing') assert.equal(plazaView(room, owner, everyone, catalog).trend, undefined);
+});
+
+test('tables: whoever is cut off at a match is shown with the time left before the seat is given up', () => {
+    const { room, owner, guest, as, everyone } = gathering();
+    as(owner)({ action: 'sit', seat: 0 });
+    as(guest)({ action: 'sit', seat: 1 });
+    as(owner)({ action: 'ready', deck });
+    as(guest)({ action: 'ready', deck });
+    const without = new Set([...everyone].filter(member => member !== guest));
+    // Just gone (not yet noted by a tidy): the whole grace is left.
+    const left = plazaView(room, owner, without, catalog).players[1]!.awayLeftMs!;
+    assert.ok(left > MEMBER_GRACE - 1000 && left <= MEMBER_GRACE);
+    // Noted a minute ago: a minute is left.
+    room.plaza!.members.find(member => member.id === guest)!.away = Date.now() - 60_000;
+    const later = plazaView(room, owner, without, catalog).players[1]!.awayLeftMs!;
+    assert.ok(later > 59_000 && later <= 60_000);
+    assert.equal(plazaView(room, owner, everyone, catalog).players[1]!.awayLeftMs, undefined, 'back: nothing to show');
+    assert.equal(plazaView(room, owner, without, catalog).players[0]!.awayLeftMs, undefined);
 });

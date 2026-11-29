@@ -16,6 +16,7 @@ import { TableBar } from './TableBar';
 import { TournamentPull } from './TournamentPull';
 import { moveTable, useTableSlide } from './tableSlide';
 import { guestIcon, useProfiles } from '@/components/shared/player/useProfiles';
+import { Avatar } from '@/components/shared/player/Avatar';
 import { usePlaza } from './PlazaProvider';
 import { useI18n } from '@/i18n/LocaleProvider';
 import styles from './Plaza.module.css';
@@ -105,10 +106,49 @@ function PlazaMatch({ initial, onDone, onMenu }: { initial: Played; onDone: () =
       <TableBar tables={view.plaza.tables ?? []} current={view.plaza.table ?? 0} owner={false} busy={moving} compact tournament={tournamentTables(view.plaza)} onLook={look} onAdd={() => {}} onRemove={() => {}} />
       <TournamentPull room={view.plaza} roomId={view.id} busy={moving} compact iconOf={iconOf} ask={() => {}} onLook={look} />
     </div>}
+    {view && <AwayNotice view={view} watching={!!initial.watching} below={!!initial.watching && !!(view.plaza?.tables && view.plaza.tables.length > 1 || view.plaza?.tournament)} />}
     {/* On the board's right rail, where nothing of the match is: the room and the game's menu. */}
     <button className={`${boardStyles.infoButton} ${styles.roomTool}`} aria-label={t('ルーム（{count}人）', { count: people })} onClick={onMenu}>
       <GameIcon name="people" /><small>{t('ルーム')}</small><b aria-hidden="true">{people}</b>
     </button>
     {!linked && <p className={`${link.badge} ${link.badgeDown}`} role="status">{t('ルームサーバーに再接続しています…')}</p>}
   </>;
+}
+
+/**
+ * A player at this table whose connection dropped, while the match goes on: who it is, and the time left before
+ * their seat is given up (the match is then lost). The opponent and those watching see it, so nobody waits
+ * without knowing why (a tournament's match especially).
+ */
+function AwayNotice({ view, watching, below }: { view: RoomView; watching: boolean; below: boolean }) {
+  const { t, nameText } = useI18n();
+  const away = view.status === 'playing' ? view.players.flatMap((player, seat) => player && player.awayLeftMs !== undefined && (watching || seat !== view.seat) ? [player] : []) : [];
+  const profiles = useProfiles(away.map(player => player.profileId));
+  // When each one's time runs out, counted from when this view came.
+  const [deadlines, setDeadlines] = useState<Record<string, number>>({});
+  const key = away.map(player => `${player.member}:${player.awayLeftMs}`).join(',');
+  useEffect(() => {
+    const at = performance.now();
+    setDeadlines(Object.fromEntries(away.map(player => [player.member ?? player.name, at + player.awayLeftMs!])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` names who is away and since when
+  }, [key]);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!key) return;
+    const tick = () => setNow(performance.now());
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [key]);
+  if (!away.length) return null;
+  return <div className={styles.awayNotices} data-below={below || undefined}>{away.map(player => {
+    const left = Math.max(0, Math.ceil(((deadlines[player.member ?? player.name] ?? now) - now) / 1000));
+    const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    const name = nameText(player.name);
+    return <p key={player.member ?? player.name} className={styles.awayNotice} role="status" aria-label={t('{name}の接続が切れています。あと{time}で{name}の負けになります', { name, time })}>
+      <Avatar card={player.profileId && profiles[player.profileId] ? profiles[player.profileId].iconCardId : guestIcon(player.member ?? '')} size={34} dim />
+      <span aria-hidden="true">{t('{name}をまっています', { name })}</span>
+      <time aria-hidden="true">{time}</time>
+    </p>;
+  })}</div>;
 }

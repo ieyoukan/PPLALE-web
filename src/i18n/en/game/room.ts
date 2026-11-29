@@ -253,6 +253,8 @@ export const room: Record<string, string> = {
   'リプレイを見る ▶': 'Watch replay ▶',
   'ルーム（{count}人）': 'Room ({count} people)',
   'ルームサーバーに再接続しています…': 'Reconnecting to the room server…',
+  '{name}をまっています': 'Waiting for {name}',
+  '{name}の接続が切れています。あと{time}で{name}の負けになります': '{name} lost connection. {name} loses in {time}',
   '相手': 'Opponent',
   '・': ', ',
   '{names}の接続が切れています（戻るのを待っています）': '{names} lost connection (waiting for them to return)',
