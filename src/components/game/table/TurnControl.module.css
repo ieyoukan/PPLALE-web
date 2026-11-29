@@ -3,7 +3,10 @@
 @container stage (max-height: 600px) { .action { width: 118px; font-size: 24px; } .play { font-size: 20px; } }
 
 /* 上下の情報量が違っても、中央の主要操作は同じ位置に保つ。 */
-div.rail { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: center; align-items: start; height: calc(100cqh - 120px); max-height: 600px; }
+/* The column is the rail's own width: a long name is cut with an ellipsis, it never widens the rail off the screen. */
+div.rail { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; height: calc(100cqh - 120px); max-height: 600px; }
 .rail > [data-pp] { align-self: end; }
-.center { position: relative; display: flex; justify-content: center; width: 100%; }
+/* The button and the clock's ring share one cell, so the ring is always centred on the button. */
+.center { position: relative; display: grid; place-items: center; width: 100%; }
+.center > * { grid-area: 1 / 1; }
 .bottom { display: flex; flex-direction: column; align-items: center; align-self: start; gap: 4px; width: 100%; }

@@ -169,6 +169,10 @@ for(const viewport of [{width:1280,height:860},{width:844,height:390},{width:390
   }
   await expect(page.locator('[data-pp="1"] [data-resource="uyuchi"]')).toContainText('5');
   const clock=page.getByRole('timer',{name:'ターン残り時間'});await expect(clock).toBeVisible();await expect(clock.locator('time')).toHaveText('1:02');
+  // The ring is centred on the button it surrounds.
+  const ring=await clock.boundingBox(),button=await end.boundingBox();
+  expect(Math.abs(ring.x+ring.width/2-(button.x+button.width/2))).toBeLessThan(1);
+  expect(Math.abs(ring.y+ring.height/2-(button.y+button.height/2))).toBeLessThan(1);
   game.players[1].played.push('y_2');game.revision++;connection.show(true);
   await expect(page.locator('[data-pp="1"] [data-resource="uyuchi"]')).toContainText('6');
   expect(Math.abs((await end.boundingBox()).y-before.y)).toBeLessThan(1);

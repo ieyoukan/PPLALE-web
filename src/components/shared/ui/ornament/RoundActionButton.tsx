@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import styles from './RoundActionButton.module.css';
 
-/** A circular card-style frame with a hard enamel face, for primary match actions. */
+/** A circular card-style frame with a flat face, for primary match actions. */
 export function RoundActionButton({ tone = 'pink', children, className, ...props }: ComponentProps<'button'> & { tone?: 'pink' | 'sage' | 'muted' }) {
   return <button type="button" {...props} className={`${styles.button} ${className ?? ''}`} data-tone={tone}>
     <svg className={styles.rim} viewBox="0 0 180 180" aria-hidden="true" focusable="false">
