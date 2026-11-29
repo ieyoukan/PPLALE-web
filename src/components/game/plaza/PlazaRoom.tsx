@@ -99,8 +99,9 @@ function PlazaMatch({ initial, onDone, onMenu }: { initial: Played; onDone: () =
   return <>
     <BoardTable session={session} />
     {replay && <aside className={link.spectatorTools}><Link href={`/game/replay/?id=${replay}`}>{t('リプレイを見る ▶')}</Link></aside>}
-    {/* Whoever only watches may go to another table from the board. */}
-    {initial.watching && view?.plaza && (view.plaza.tables && view.plaza.tables.length > 1 || view.plaza.tournament) && <div className={styles.watchTables}>
+    {/* Whoever only watches may go to another table from the board, and the players too once their match is over
+        (going gives up the seat, as leaving the result does). */}
+    {(initial.watching || view?.status !== 'playing') && view?.plaza && (view.plaza.tables && view.plaza.tables.length > 1 || view.plaza.tournament) && <div className={styles.watchTables} data-over-result={view.status !== 'playing' || undefined}>
       <TableBar tables={view.plaza.tables ?? []} current={view.plaza.table ?? 0} owner={false} busy={moving} compact tournament={tournamentTables(view.plaza)} onLook={look} onAdd={() => {}} onRemove={() => {}} />
       <TournamentPull room={view.plaza} roomId={view.id} busy={moving} compact iconOf={iconOf} ask={() => {}} onLook={look} />
     </div>}

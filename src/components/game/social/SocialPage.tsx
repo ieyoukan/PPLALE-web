@@ -77,6 +77,13 @@ function Social({ uid }: { uid: string }) {
         </Link>
       </span>
     </header>
+    {/* Finding someone first; then who is online: the room this player is in, the other rooms, then those online
+        somewhere not known. Only the room this player is in says so in words. */}
+    <UserSearch />
+    {error && <p className={styles.error} role="alert">{t(error)}</p>}
+    <Invitations />
+    {!friends.length && <div className={styles.empty} role={loading ? 'status' : undefined}><p>{loading ? t('読み込み中…') : t('リンクを送って、フレンドになろう')}</p>{!loading && me && <ProfileShare uid={uid} name={me.displayName} mine />}</div>}
+    {(here || friends.length > 0) && <h3 className={styles.presenceHeading} data-presence="online"><i aria-hidden="true" /><span data-ui-title>{t('オンライン')}</span><small>{t('{count}人', { count: onlineCount })}</small></h3>}
     {here && <details className={styles.group} data-place="here" open>
       <summary><span className={styles.chevron} aria-hidden="true" /><GameIcon name="pin" /><span data-ui-title>{nameText(here.plaza!.name)}</span><span className={styles.placeChip}>{t('いまいるルーム')}</span></summary>
       <div className={styles.groupBody}>
@@ -84,15 +91,10 @@ function Social({ uid }: { uid: string }) {
         <div className={styles.tiles}>{withMe.map(player => tile(player, 'here', t('いっしょにいます')))}</div>
       </div>
     </details>}
-    {error && <p className={styles.error} role="alert">{t(error)}</p>}
-    <UserSearch />
-    <Invitations />
-    {!friends.length && <div className={styles.empty} role={loading ? 'status' : undefined}><p>{loading ? t('読み込み中…') : t('リンクを送って、フレンドになろう')}</p>{!loading && me && <ProfileShare uid={uid} name={me.displayName} mine />}</div>}
-    {friends.length > 0 && <h3 className={styles.presenceHeading} data-presence="online"><i aria-hidden="true" /><span data-ui-title>{t('オンライン')}</span><small>{t('{count}人', { count: onlineCount })}</small></h3>}
     {ordered.map(({ room, members }) => {
       const place = placeOf(room);
       return <details key={room.id} className={styles.group} data-place={place} open>
-        <summary><span className={styles.chevron} aria-hidden="true" /><span data-ui-title>{room.plaza ? nameText(room.plaza.name) : t('{name}のルーム', { name: room.host })}</span><span className={styles.placeChip}>{t(placeLabel[place])}</span></summary>
+        <summary><span className={styles.chevron} aria-hidden="true" /><span data-ui-title>{room.plaza ? nameText(room.plaza.name) : t('{name}のルーム', { name: room.host })}</span></summary>
         <div className={styles.groupBody}>
           <RoomCard room={room} />
           <div className={styles.tiles}>{members.map(({ player, role }) => role === 'host' ? tile(player, place, t(placeLabel[place])) : tile(player, 'watching', t('観戦中')))}</div>

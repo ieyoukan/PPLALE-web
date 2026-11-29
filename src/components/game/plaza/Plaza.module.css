@@ -214,6 +214,8 @@ a.person:hover { background: color-mix(in srgb, var(--brand-cream-on-dark) 10%, 
 
 /* ── Watching a match: the tables, to go to another one, at the top middle of the board ── */
 .watchTables { position: absolute; top: 10px; left: 50%; z-index: 136; transform: translateX(-50%); }
+/* Over the result screen (its veil is z-index 170), in its free top-left corner, clear of the winner's name. */
+.watchTables[data-over-result] { z-index: 172; left: 14px; transform: none; }
 
 /* ── During a match: the room button among the board's own ── */
 /* 追加カウンターを覆わないよう、右下は全画面ボタンと横並びにする。 */
