@@ -46,9 +46,11 @@ export function useRoomSession({ room, initial, seat, onLeave, plaza }: {
   const [failed, setFailed] = useState(0);
   const [error, setError] = useState('');
   const [turnClock, setTurnClock] = useState(() => clockOf(initial));
+  // Only this table's match: moving to another table, its views arrive before this board has gone.
+  const table = initial.plaza?.table ?? 0;
   useEffect(() => subscribe(view => {
-    if (played(view)) { dispatch(view); setTurnClock(clockOf(view)); }
-  }), [subscribe]);
+    if (played(view) && (view.plaza?.table ?? 0) === table) { dispatch(view); setTurnClock(clockOf(view)); }
+  }), [subscribe, table]);
 
   const head = queue[0];
   const next = useMemo<Incoming | null>(() => head ? {

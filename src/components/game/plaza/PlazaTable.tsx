@@ -34,6 +34,7 @@ import { GameIcon } from '@/components/shared/ui/GameIcon';
 import { usePlaza } from './PlazaProvider';
 import { guestIcon, useProfiles } from '@/components/shared/player/useProfiles';
 import { visibilityInfo } from './visibility';
+import { moveTable, type Slide } from './tableSlide';
 import { BeginnerMissionLink } from '../missions/BeginnerMissionLink';
 import { useI18n } from '@/i18n/LocaleProvider';
 import styles from './Plaza.module.css';
@@ -63,16 +64,18 @@ function Beckon({ className, children }: { className: string; children: ReactNod
   }, [on]);
   return <span className={className} data-beckon={on || undefined}>{children}</span>;
 }
-export function PlazaTable({ view, onMenu, match }: { view: RoomView; onMenu: () => void; match?: {
+export function PlazaTable({ view, onMenu, match, slide }: { view: RoomView; onMenu: () => void; match?: {
   viewer: Side; animate: boolean; content: ReactNode;
-} }) {
+}; slide: SlideControl }) {
   const root = useRef<HTMLDivElement>(null);
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   const [cameraReady, setCameraReady] = useState(true);
   // The match's board is first drawn hidden on the table, its pictures decoded; only then does the camera
   // move. Rendering the board while the camera turns made the turn stutter or jump straight to the end.
   // Staged with the camera about to move: not ready until it arrives (the match music and the controls wait for that).
-  const staged = useStagedBoard(!!match, match?.animate ?? true, root, target, () => setCameraReady(false));
+  // Moving between tables, the camera does not fly: the tables slide past instead.
+  const flight = (match?.animate ?? true) && slide.phase === 'idle';
+  const staged = useStagedBoard(!!match, flight, root, target, () => setCameraReady(false));
   const playing = !!match && staged;
   const plaza = usePlaza(), room = view.plaza!;
   const { t, gameText, nameText } = useI18n();
@@ -107,9 +110,9 @@ export function PlazaTable({ view, onMenu, match }: { view: RoomView; onMenu: ()
   const owner = room.members.find(member => member.id === room.owner);
   const info = visibilityInfo[room.visibility];
   const tables = room.tables ?? [], current = room.table ?? 0;
-  const look = (table: number) => { if (table >= 0 && table < tables.length && table !== current) ask({ action: 'look', table }); };
+  const look = (table: number) => { if (table >= 0 && table < tables.length && table !== current) ask(() => moveTable(table > current ? 1 : -1, plaza.send({ action: 'look', table })).then(() => {})); };
   const [panel, setPanel] = useState<'people' | 'results'>('people');
-  useTableSlide(root, current, !!match);
+  useSlideMotion(root, slide, !slide.pending && (!match || playing && cameraReady));
   const swipe = useSwipe(direction => look(current + direction), playing || tables.length < 2);
 
   /** One seat on the mat: who sits there, or the way to sit there (or to call the CPU). */
@@ -172,7 +175,7 @@ export function PlazaTable({ view, onMenu, match }: { view: RoomView; onMenu: ()
         <button type="button" role="tab" aria-selected={panel === 'people'} onClick={() => setPanel('people')} aria-label={t('人')} title={t('人')}><GameIcon name="people" /></button>
         <button type="button" role="tab" aria-selected={panel === 'results'} onClick={() => setPanel('results')} aria-label={t('戦績')} title={t('戦績')}><GameIcon name="sword" /></button>
       </div>
-      {panel === 'results' ? <RoomResults results={room.results ?? []} room={view.id} me={room.me} iconOf={iconOf} /> : <ul>{room.members.map(member => <li key={member.id} data-away={!member.online || undefined}>
+      <div className={styles.peopleScroll}>{panel === 'results' ? <RoomResults results={room.results ?? []} room={view.id} me={room.me} iconOf={iconOf} /> : <ul>{room.members.map(member => <li key={member.id} data-away={!member.online || undefined}>
         <ProfileLink self={member.id === room.me} profileId={member.profileId} className={styles.person} label={member.id === room.me ? t('自分のプロフィール') : t('{name}のプロフィール', { name: member.name })}>
           <Avatar card={iconOf(member.id, member.profileId)} size={42} dim={!member.online} />
           <span className={styles.personName}>{nameText(member.name)}{(member.id === room.me || member.table !== undefined) && <small>{[member.id === room.me && t('あなた'), member.table !== undefined && t('卓{n}', { n: member.table + 1 })].filter(Boolean).join('・')}</small>}</span>
@@ -181,10 +184,10 @@ export function PlazaTable({ view, onMenu, match }: { view: RoomView; onMenu: ()
             {member.seat !== undefined ? <span role="img" aria-label={t('席にいる')}><GameIcon name="seat" /></span> : <span role="img" aria-label={t('観戦')}><GameIcon name="eye" /></span>}
           </span>
         </ProfileLink>
-      </li>)}</ul>}
+      </li>)}</ul>}</div>
     </OrnateFrame>
 
-    <RoomScene seats={[seat(0), seat(1)]} root={root} active={playing} viewer={match?.viewer ?? 0} animate={match?.animate ?? true}
+    <RoomScene seats={[seat(0), seat(1)]} root={root} active={playing} viewer={match?.viewer ?? 0} animate={flight}
       ready={cameraReady} onReady={setCameraReady} onSurface={setTarget} />
 
     <aside className={styles.side} inert={playing || !cameraReady}>
@@ -215,7 +218,7 @@ export function PlazaTable({ view, onMenu, match }: { view: RoomView; onMenu: ()
       signIn={user ? undefined : () => { signInWithGoogle().catch(() => setError('ログインできませんでした')); }}
       onClose={() => setOpen(view.players[open.cpu] ? null : { opponent: open.cpu })}
       onChoose={(level, choice) => { const side = open.cpu; setOpen(null); ask({ action: 'cpu', seat: side, level, ...(choice.source !== 'random' && { deck: choice.deck(randomSeed()) }) }); }} />}
-    {match && target && <BoardSurfaceContext.Provider value={{ target, root, controlsReady: cameraReady && staged }}>{match.content}</BoardSurfaceContext.Provider>}
+    {match && target && <BoardSurfaceContext.Provider value={{ target, root, controlsReady: cameraReady && staged && (slide.phase === 'idle' || slide.phase === 'in') }}>{match.content}</BoardSurfaceContext.Provider>}
   </div>;
 }
 
@@ -223,21 +226,42 @@ export function PlazaTable({ view, onMenu, match }: { view: RoomView; onMenu: ()
 export const tournamentTables = (room: NonNullable<RoomView['plaza']>) =>
   new Set(room.tournament?.rounds.flat().flatMap(match => match.table === undefined ? [] : [match.table]) ?? []);
 
+type SlideControl = Slide & { pending: boolean; out: () => void; ready: () => void; done: () => void };
 /**
- * Moving to another table slides the room in from that side, as if the camera went along the row of
- * tables (only the room moves; its controls stay). Nothing moves for those who prefer less motion.
+ * Moving to another table: the room slides away towards the side it was left by and the next table
+ * comes in from the other side, once drawn (its board staged and decoded). Only the room moves; its
+ * controls stay. Nothing moves for those who prefer less motion (`moveTable` does not start then).
  */
-function useTableSlide(root: React.RefObject<HTMLDivElement | null>, table: number, board: boolean) {
-  const previous = useRef({ table, board });
+function useSlideMotion(root: React.RefObject<HTMLDivElement | null>, slide: SlideControl, drawn: boolean) {
+  const motion = useRef<Animation | null>(null);
+  const { phase, direction, id, out, ready, done } = slide;
   useEffect(() => {
-    const from = previous.current;
-    previous.current = { table, board };
     const scene = root.current?.querySelector<HTMLElement>('[data-room-scene]');
-    // To or from a match's board, the camera's own flight is the move.
-    if (from.table === table || from.board || board || !scene || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const side = table > from.table ? 1 : -1;
-    scene.animate([{ transform: `translateX(${side * 38}%)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .3, 1)' });
-  }, [root, table, board]);
+    if (!scene) { if (phase === 'out') out(); else if (phase === 'in') done(); return; }
+    if (phase === 'out') {
+      motion.current?.cancel();
+      const away = scene.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-direction * 36}%)`, opacity: 0 }],
+        { duration: 220, easing: 'cubic-bezier(.55, 0, .8, .4)', fill: 'forwards' });
+      motion.current = away;
+      away.finished.then(out, () => {});
+    } else if (phase === 'wait') {
+      // Moved without the way out (a tournament call): hidden at once while the next table is drawn.
+      motion.current ??= scene.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
+    } else if (phase === 'in') {
+      const coming = scene.animate([{ transform: `translateX(${direction * 36}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 420, easing: 'cubic-bezier(.2, .75, .3, 1)' });
+      motion.current?.cancel();
+      motion.current = coming;
+      coming.finished.then(() => { if (motion.current === coming) motion.current = null; done(); }, () => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one motion per phase of each move
+  }, [root, phase, id]);
+  useEffect(() => {
+    if (phase !== 'wait' || !drawn) return;
+    // Two frames for the board drawn under the cover to settle.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(ready); });
+    return () => cancelAnimationFrame(frame);
+  }, [phase, drawn, ready]);
 }
 
 /** A sideways swipe across the room (not on its buttons) moves to the next or previous table. */

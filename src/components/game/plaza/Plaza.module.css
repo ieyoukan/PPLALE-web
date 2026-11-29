@@ -43,7 +43,9 @@
 .inviteButton svg { font-size: 22px; }
 
 /* ── Left: everyone in the room ── */
-.people { --pad: 26px 20px 72px; grid-area: people; min-height: 0; min-width: 0; overflow: auto; }
+/* The frame and its tabs stay put; only the list inside scrolls. */
+.people { --pad: 26px 20px 72px; grid-area: people; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+.peopleScroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .people ul { display: grid; min-width: 0; list-style: none; margin: 0; padding: 0; }
 /* 人 / 戦績: two tabs at the top of the panel, the chosen one underlined in vanilla. */
 .panelTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }

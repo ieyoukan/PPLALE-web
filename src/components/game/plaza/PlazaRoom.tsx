@@ -14,6 +14,7 @@ import { GameIcon } from '@/components/shared/ui/GameIcon';
 import { PlazaTable, tournamentTables } from './PlazaTable';
 import { TableBar } from './TableBar';
 import { TournamentPull } from './TournamentPull';
+import { moveTable, useTableSlide } from './tableSlide';
 import { guestIcon, useProfiles } from '@/components/shared/player/useProfiles';
 import { usePlaza } from './PlazaProvider';
 import { useI18n } from '@/i18n/LocaleProvider';
@@ -21,7 +22,11 @@ import styles from './Plaza.module.css';
 
 type Played = RoomView & { game: GameState };
 
-export function PlazaRoom({ view, onMenu }: { view: RoomView; onMenu: () => void }) {
+const tableOf = (view: RoomView) => view.plaza?.table ?? 0;
+
+export function PlazaRoom({ view: live, onMenu }: { view: RoomView; onMenu: () => void }) {
+  // Moving to another table: the one being left keeps its view until it has slid away.
+  const { view, slide, out, ready: slideReady, done: slid } = useTableSlide(live, tableOf);
   // A finished match stays on this screen (even once the table is back) until this person leaves it.
   const [result, setResult] = useState<Played | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -43,7 +48,7 @@ export function PlazaRoom({ view, onMenu }: { view: RoomView; onMenu: () => void
   useEffect(() => { if (title) document.title = title; }, [title]);
   const prepared = useMatchAssets(roomMatchCardIds((shown ?? view).rules), shown);
   // The room and its geometry remain mounted through play, results, rematches and spectating.
-  return <PlazaTable view={view} onMenu={onMenu} match={shown && prepared ? {
+  return <PlazaTable view={view} onMenu={onMenu} slide={{ ...slide, pending: !!shown && !prepared, out, ready: slideReady, done: slid }} match={shown && prepared ? {
     viewer: shown.watching ? 0 : shown.seat, animate: visitedLobby,
     content: <PlazaMatch key={`${shown.plaza?.table ?? 0}:${shown.match}:${shown.watching ? 'watch' : shown.seat}`} initial={shown} onDone={done} onMenu={onMenu} />,
   } : undefined} />;
@@ -85,7 +90,10 @@ function PlazaMatch({ initial, onDone, onMenu }: { initial: Played; onDone: () =
   const [moving, setMoving] = useState(false);
   const profiles = useProfiles(view?.plaza?.tournament?.entrants.map(entrant => entrant?.profileId) ?? []);
   const iconOf = (member?: string, profileId?: string) => profileId && profiles[profileId] ? profiles[profileId].iconCardId : guestIcon(member ?? '');
-  const look = (table: number) => { setMoving(true); void send({ action: 'look', table }).catch(() => {}).finally(() => setMoving(false)); };
+  const look = (table: number) => {
+    setMoving(true);
+    void moveTable(table > (view?.plaza?.table ?? 0) ? 1 : -1, send({ action: 'look', table })).catch(() => {}).finally(() => setMoving(false));
+  };
   // The players of a finished match may watch it again (its recording is theirs).
   const replay = view?.status === 'finished' && view.matchId === initial.matchId ? view.replayId : undefined;
   return <>
