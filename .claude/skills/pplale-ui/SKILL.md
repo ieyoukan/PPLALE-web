@@ -16,6 +16,7 @@ description: ぷぷりえーる（PPLALE）の画面を作る・直すときの�
 - 部品を作る前：「共通UIの入口」。同じ見た目の部品を別に作らない（枠は `OrnateFrame`、丸い主要操作は `RoundActionButton`、プレイヤーは `Avatar`、カードは `CardArtwork`）
 
 ルームの仕様は `docs/social-rooms-design.md`、カードのルールは `docs/game-rules.md`。
+ルールの設定や判定も変更する場合は、[pplale-rules](../pplale-rules/SKILL.md) の手順で既存の挙動と受け入れ条件を確かめる。
 
 ## 2. かわいさの出し方
 
