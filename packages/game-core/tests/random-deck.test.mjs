@@ -43,12 +43,11 @@ test('randomDeck: the same seed gives the same deck, and seeds reach every allow
   }
 });
 
-test('randomDeck: at most two copies per name, even across fruits', () => {
+test('randomDeck: at most two copies of each card ID', () => {
   for (const seed of seeds) {
     const deck = randomDeck(playableNow, catalog, seed);
     for (const list of [deck.yojo, deck.sweet]) {
-      const names = list.map(id => catalog[id].name);
-      for (const name of names) assert.ok(count(names, name) <= 2, `${name} seed ${seed}`);
+      for (const id of list) assert.ok(count(list, id) <= 2, `${id} seed ${seed}`);
     }
   }
   const rules = { fruits: ['strawberry'], extendedPlayable: false };

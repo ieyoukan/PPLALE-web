@@ -11,23 +11,26 @@ import type { Client, Served } from './helpers.ts';
 const rules = { fruits: ['strawberry' as const], extendedPlayable: false };
 const make = (served: Served, visibility: string, name = 'ありす') => served.call<Entered>('/rooms', { rules, name, plaza: { name: 'おちゃかい', visibility } });
 
-test('plaza: two-copy limit applies to reused names and can be lifted by the owner', () => {
+test('plaza: two copies per card ID, including two of each fruit variant', () => {
     const environment = { ...rules, fruits: ['strawberry', 'grape'] };
     const { room } = createPlaza('123456', { rules: environment, plaza: { visibility: 'public' } }, { name: 'ありす' });
     const me = room.plaza!.owner!;
     const act = (body: unknown) => actPlaza(room, me, body, catalog);
     const uyuchi = { ...deck, yojo: Array(20).fill('y_2') };
-    const mixed = { ...deck, yojo: ['y_2', 'y_2', 'y_42', ...deck.yojo.slice(3)] };
+    const mixed = { ...deck, yojo: ['y_2', 'y_2', 'y_42', 'y_42', ...deck.yojo.slice(4)] };
+    const threeGrapes = { ...mixed, yojo: ['y_42', ...mixed.yojo.slice(1)] };
     act({ action: 'sit', seat: 0 });
-    assert.throws(() => act({ action: 'ready', deck: uyuchi }), /うゆちは同名で2枚までです/);
-    assert.throws(() => act({ action: 'cpu', seat: 1, level: 'normal', deck: mixed }), /うゆちは同名で2枚までです/);
+    assert.throws(() => act({ action: 'ready', deck: uyuchi }), /うゆち（いちご）は2枚までです/);
+    assert.throws(() => act({ action: 'cpu', seat: 1, level: 'normal', deck: threeGrapes }), /うゆち（ぶどう）は2枚までです/);
+    act({ action: 'ready', deck: mixed });
+    assert.equal(room.seats[0]!.ready, true);
     act({ action: 'rules', rules: { ...environment, twoCardLimit: false } });
     assert.equal(room.rules.twoCardLimit, false);
     act({ action: 'ready', deck: uyuchi });
     assert.equal(room.seats[0]!.ready, true);
     act({ action: 'rules', rules: environment });
     assert.equal(room.seats[0]!.ready, false);
-    assert.throws(() => act({ action: 'ready', deck: uyuchi }), /うゆちは同名で2枚までです/);
+    assert.throws(() => act({ action: 'ready', deck: uyuchi }), /うゆち（いちご）は2枚までです/);
     // A persisted seat may already be ready under the older validation.
     room.seats[0]!.ready = true;
     act({ action: 'cpu', seat: 1, level: 'normal' });

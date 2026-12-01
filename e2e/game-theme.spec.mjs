@@ -8,7 +8,7 @@ test('the room editor saves and resets the two-copy limit', async ({ page }) => 
   const open = page.getByRole('button', { name: 'ルール', exact: true });
   await open.click();
   const rules = page.getByRole('dialog', { name: 'ルームを編集' });
-  const limit = rules.getByRole('radiogroup', { name: '同名カードの枚数制限' });
+  const limit = rules.getByRole('radiogroup', { name: 'カードごとの枚数制限' });
   const limited = limit.getByRole('radio', { name: '2枚まで' });
   const unlimited = limit.getByRole('radio', { name: '制限なし' });
   const save = rules.getByRole('button', { name: '保存', exact: true });

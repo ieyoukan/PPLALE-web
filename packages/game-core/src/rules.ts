@@ -24,7 +24,7 @@ export interface MatchRules {
      * Left out: no (a deck that has one plays with its first playable alone).
      */
     doublePlayable?: boolean;
-    /** false: allow more than two cards of the same name. Left out: up to two. */
+    /** false: allow more than two copies of a card ID. Left out: up to two per ID. */
     twoCardLimit?: false;
 }
 export const defaultMatchRules: MatchRules = { fruits: ['strawberry'], extendedPlayable: false };
@@ -68,12 +68,13 @@ export function deckRuleErrors(deck: Deck, rules: MatchRules, catalog: Catalog, 
     if (errors.length) return errors;
     const invalid = validateDeck(rules.doublePlayable ? deck : withoutSubPlayable(deck), catalog);
     if (invalid.length || rules.twoCardLimit === false) return invalid;
-    for (const list of [deck.yojo, deck.sweet]) {
-        const counts = new Map<string, number>();
-        for (const id of list) {
-            const name = catalog[id].name, count = (counts.get(name) ?? 0) + 1;
-            counts.set(name, count);
-            if (count === 3) errors.push(`${name}は同名で2枚までです`);
+    const counts = new Map<string, number>();
+    for (const id of [...deck.yojo, ...deck.sweet]) {
+        const count = (counts.get(id) ?? 0) + 1;
+        counts.set(id, count);
+        if (count === 3) {
+            const { name, fruit } = catalog[id];
+            errors.push(`${name}（${fruitNames[fruit as Fruit] ?? fruit}）は2枚までです`);
         }
     }
     return errors;
@@ -100,16 +101,7 @@ export function randomDeck(rules: MatchRules, catalog: Catalog, seed: number): D
         if (rules.twoCardLimit === false) {
             while (pool.length < count && repeatable.length) pool.push(...repeatable);
         }
-        if (pool.length < count) return null;
-        const counts = new Map<string, number>(), picked: string[] = [];
-        for (const id of shuffled(rng, pool)) {
-            const name = catalog[id].name, copies = counts.get(name) ?? 0;
-            if (rules.twoCardLimit !== false && copies >= 2) continue;
-            counts.set(name, copies + 1);
-            picked.push(id);
-            if (picked.length === count) return picked.sort((a, b) => cardNumber(a) - cardNumber(b));
-        }
-        return null;
+        return pool.length < count ? null : shuffled(rng, pool).slice(0, count).sort((a, b) => cardNumber(a) - cardNumber(b));
     };
     const playables = Object.keys(playableSkills).filter(id => catalog[id]?.type === 'playable' && (rules.extendedPlayable || !isExtendedPlayable(catalog, id)));
     const yojo = cards('yojo', 20), sweet = cards('sweet', 10);

@@ -64,6 +64,20 @@ test('a guest makes a deck by tapping and dragging, saves it in the browser and 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('localDecks') ?? '[]').length)).toBe(1);
 });
 
+test('the deck editor allows two copies of each fruit variant', async ({ page }) => {
+  await page.goto(`${base}/game/decks/`);
+  await newDeck(page);
+  await page.getByRole('button', { name: /^からっぽ/ }).click();
+  await page.getByRole('textbox', { name: 'カードを探す' }).fill('うゆち');
+  for (const fruit of ['いちご', 'ぶどう']) {
+    const card = page.getByRole('region', { name: fruit, exact: true }).getByRole('button', { name: 'うゆちを入れる', exact: true });
+    await card.click();
+    await card.click();
+    await expect(card).toBeDisabled();
+  }
+  await expect(page.locator('[data-drop=deck]').getByRole('button', { name: 'うゆちをぬく', exact: true })).toHaveCount(4);
+});
+
 test('a deck made from the seat becomes the seat\'s deck', async ({ page }) => {
   await page.goto(`${base}/game/`);
   await page.waitForURL(/\/game\/room\/\d{6}\/$/, { timeout: 30000 });

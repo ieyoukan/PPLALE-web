@@ -61,8 +61,8 @@ export function PlayRulesPicker({ rules, seats, onChange }: {
       {t('対戦の進め方')}
       {(!limited || !officialPlay(play)) && <button type="button" className={styles.reset} onClick={() => onChange({})}><GameIcon name="history" />{t('公式ルールにもどす')}</button>}
     </legend>
-    <Row name={t('同名カード')} changed={!limited}>
-      <div className={styles.options} role="radiogroup" aria-label={t('同名カードの枚数制限')}>
+    <Row name={t('同じカード')} changed={!limited}>
+      <div className={styles.options} role="radiogroup" aria-label={t('カードごとの枚数制限')}>
         <button type="button" role="radio" aria-checked={limited} onClick={() => onChange(play)}><Backs count={2} />{t('2枚まで')}</button>
         <button type="button" role="radio" aria-checked={!limited} onClick={() => onChange({ ...play, twoCardLimit: false })}>{t('制限なし')}</button>
       </div>

@@ -46,6 +46,7 @@ const samples = {
   '出目を6にする（残り1回）': 'Make it 6 (1 left)',
   '早食いを付与する幼女が場にいません': 'No little girl on your field to give Fast eater',
   'このルームではぶどうのカードを使えません': "Grape cards can't be used in this room",
+  'うゆち（ぶどう）は2枚までです': 'Only 2 copies of Uyuchi (Grape) allowed',
   'フルーツ：いちご・ぶどう ／ 拡張プレイアブル（ExP）：なし ／ 観戦：あり ／ 1ターン：3分': 'Fruits: Strawberry, Grape / Extended playables (ExP): Off / Watching: On / Turn: 3 min',
   '奥の手札：x_1 というカードはありません': 'Far side (Hand): there is no card "x_1"',
   '手前：ルナレストアの残り回数は2回までです': 'Near side: Luna Restore has at most 2 uses left',
