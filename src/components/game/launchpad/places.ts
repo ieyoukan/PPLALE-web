@@ -11,7 +11,7 @@ export type Section = 'home' | 'notifications' | 'instance' | 'volume' | 'settin
  */
 export interface Place { section: Section; id?: string; fruit?: string; from?: 'seat' }
 
-export const sectionInfo: Record<Section, { label: string; icon: GameIconName }> = {
+export const sectionInfo: Record<Section, { label: string; shortLabel?: string; icon: GameIconName }> = {
   home: { label: 'ランチパッド', icon: 'rocket' },
   discover: { label: 'いまのぷぷりえーる', icon: 'star' },
   notifications: { label: '通知', icon: 'bell' },
@@ -19,8 +19,8 @@ export const sectionInfo: Record<Section, { label: string; icon: GameIconName }>
   volume: { label: '音量', icon: 'volume' },
   settings: { label: '設定', icon: 'gear' },
   cpu: { label: 'CPU対決', icon: 'cpu' },
-  history: { label: '対戦履歴', icon: 'history' },
-  puzzles: { label: 'リーサルパズル', icon: 'puzzle' },
+  history: { label: '対戦履歴', shortLabel: '履歴', icon: 'history' },
+  puzzles: { label: 'リーサルパズル', shortLabel: 'パズル', icon: 'puzzle' },
   missions: { label: '初心者ミッション', icon: 'beginner' },
   cards: { label: 'カード', icon: 'cards' },
   zukan: { label: 'カード図鑑', icon: 'cards' },

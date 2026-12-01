@@ -56,17 +56,18 @@ export default function PuzzleLobby({ fruitId }: { fruitId?: string } = {}) {
       <ul className={styles.grid}>{puzzles.filter(puzzle => puzzle.fruit === fruit.id && puzzle.difficulty === difficulty).map(puzzle => {
         const done = cleared.includes(puzzle.id);
         const preview = previews.puzzles[puzzle.id as keyof typeof previews.puzzles] as typeof previews.puzzles[keyof typeof previews.puzzles] | undefined;
+        const title = t(puzzle.title);
         return <li key={puzzle.id}>
-          <OrnateFrame as={Link} size="sm" className={styles.problem} href={puzzleHref(puzzle.id)} prefetch={false} aria-label={t(puzzle.title) + (done ? t(' クリア済み') : '')}>
+          <OrnateFrame as={Link} size="sm" className={styles.problem} href={puzzleHref(puzzle.id)} prefetch={false} title={title} aria-label={title + (done ? t(' クリア済み') : '')}>
             <span className={styles.preview} data-puzzle-preview={puzzle.id}>
               {preview
-                ? <Image src={preview.src} alt={t('{title}の出題盤面', { title: t(puzzle.title) })} width={preview.width} height={preview.height} sizes="(max-width: 900px) 70vw, 460px" unoptimized />
+                ? <Image src={preview.src} alt={t('{title}の出題盤面', { title })} width={preview.width} height={preview.height} sizes="(max-width: 900px) 70vw, 460px" unoptimized />
                 : <LockedPreview puzzle={puzzle} />}
               <span className={styles.previewPlay}><PuzzleIcon name="play" /></span>
               {done && <span className={styles.cleared}><PuzzleIcon name="check" /></span>}
             </span>
             <div className={styles.problemFooter}>
-              <b data-ui-title>{t(puzzle.title)}</b>
+              <b data-ui-title>{title}</b>
               <span className={styles.start}><PuzzleIcon name="arrow" /></span>
             </div>
           </OrnateFrame>

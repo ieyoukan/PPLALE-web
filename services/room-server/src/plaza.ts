@@ -8,7 +8,7 @@ import type { PlazaResult, PlazaTableView, PlazaTournament, RoomChatMessage } fr
 import type { RoomInfo, RoomRules, RoomView, RoomVisibility } from '@pplale/game-core/room';
 import type { MatchEnd } from '@pplale/game-core/history';
 import { noteTrend, publicAssessment } from './public-assessment.ts';
-import { RoomError, applyMatchCommand, command, deck, expireTurn, giveUp, hash, playerName, side, startMatch } from './rooms.ts';
+import { RoomError, applyMatchCommand, command, deck, expireTurn, giveUp, hash, playerName, side, startMatchIfReady } from './rooms.ts';
 import type { Outcome, Room, Seat, Table } from './rooms.ts';
 import { emptyTable, focus, tableAt, tableCount, tableIndexes, withTable } from './tables.ts';
 import { appendChatMessage, chatActionSchema, chatReadSchema, chatReads, markChatRead } from './chat.ts';
@@ -641,10 +641,8 @@ function actTable(table: Room, me: PlazaMember, mine: Side | null, request: Tabl
             if (errors.length) throw new RoomError(400, errors.join(' / '));
             own.deck = request.deck;
             own.ready = true;
-            if (table.seats.every(seat => seat?.ready)) {
-                startMatch(table, catalog);
-                outcome.started = true;
-            }
+            refreshCpus(table, catalog);
+            if (startMatchIfReady(table, catalog)) outcome.started = true;
             break;
         }
         case 'unready':
@@ -701,10 +699,7 @@ function actTable(table: Room, me: PlazaMember, mine: Side | null, request: Tabl
             table.seats[request.seat] = cpuSeat(table, request.level, catalog, request.deck);
             // CPUを呼んだ本人の準備は維持し、ほかの着席者には確認し直してもらう。
             unready(table, id);
-            if (table.seats.every(seat => seat?.ready)) {
-                startMatch(table, catalog);
-                outcome.started = true;
-            }
+            if (startMatchIfReady(table, catalog)) outcome.started = true;
             break;
         }
         case 'dismissCpu': {

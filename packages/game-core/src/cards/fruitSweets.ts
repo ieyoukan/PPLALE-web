@@ -39,7 +39,8 @@ const ice = (gain: number): CardScript => ({
         if (kind === 's_33') { ctx.queue('damage', { amount: 2 }); ctx.queue('draw'); }
         if (kind === 's_34') { ctx.queue('allDamage', { amount: 2 }); step(ctx, 'extraDamage'); }
         if (kind === 's_35') ctx.queue('buff', { scope: 'friendly', amount: n === 8 ? 6 : 3, hp: n === 8 ? 6 : 3 });
-        if (kind === 's_36') ctx.queue('reduce', { amount: n });
+        // チョコミントタワーは増えるアイスだけが倍化し、消費した数だけポイントを減らす。
+        if (kind === 's_36') ctx.queue('reduce', { amount: n, multiplier: 1 });
     },
 });
 

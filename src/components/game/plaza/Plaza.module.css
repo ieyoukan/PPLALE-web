@@ -149,6 +149,7 @@ a.person:hover { background: color-mix(in srgb, var(--brand-cream-on-dark) 10%, 
 .sheetHead .round { position: absolute; right: 0; top: 0; width: 42px; height: 42px; font-size: 20px; }
 .sheetBody { display: grid; align-content: start; flex: 1 1 auto; gap: 14px; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: manipulation; padding: 4px 2px 0; }
 .sheetFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.sheetFooter { flex: none; margin-top: 8px; text-align: center; }
 .softButton { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; font-size: 15px; font-weight: 700; text-decoration: none; }
 .primaryButton { --pad: 16px 36px; --frame-face: var(--brand-blush); display: inline-flex; align-items: center; gap: 8px; color: var(--brand-cocoa-deep); font-size: 20px; filter: none; }
 .textButton { border-radius: var(--brand-control-radius); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; border: 0; background: none; color: var(--brand-cocoa); font-size: 14px; text-decoration: underline; cursor: pointer; }
@@ -183,7 +184,7 @@ a.person:hover { background: color-mix(in srgb, var(--brand-cream-on-dark) 10%, 
 .stars { display: flex; gap: 2px; font-size: 17px; }
 .starOn { color: var(--brand-star); fill: var(--brand-vanilla); }
 .starOff { color: var(--brand-pink-edge); }
-.turnChoice { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: 22px; }
+.turnChoice { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding-bottom: 3px; font-size: 22px; }
 .turnChoice button { min-width: 72px; padding: 8px 16px; border: 0; border-radius: var(--brand-control-radius); background: var(--brand-paper); color: var(--brand-cocoa-deep); font-size: 17px; font-weight: 700; outline: 2px solid var(--brand-pink); cursor: pointer; }
 .turnChoice button[aria-checked=true] { border-radius: var(--brand-control-radius); background: var(--brand-cocoa); color: var(--brand-cream); box-shadow: none; }
 .discordButton { --pad: 22px 30px; --frame-face: var(--brand-cocoa-deep); position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; color: var(--brand-cream); font-size: 34px; filter: none; text-align: left; }

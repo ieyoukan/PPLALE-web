@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  availablePpMaximum, buildPosition, canAttack, changesBetween, checkPosition, cpuCommand, decodePosition, deckRuleErrors, editGame, encodePosition,
-  legalMoves, mpMax, playableNow, playableView, playMatch, positionOf, randomStrawberryDeck, restoreGame, skillLimit, skillPrice, skillsFor, validateDeck, viewFor,
+  availablePpMaximum, buildPosition, canAttack, changesBetween, checkPosition, cpuCommand, decodePosition, deckRuleErrors, defaultMatchRules, editGame, encodePosition,
+  legalMoves, mpMax, playableNow, playableView, playMatch, positionOf, randomDeck, randomStrawberryDeck, restoreGame, skillLimit, skillPrice, skillsFor, validateDeck, viewFor,
 } from '../dist/index.js';
 import { cloneState } from '../dist/core/state.js';
 import { pointless } from '../dist/ai/moves.js';
@@ -29,7 +29,7 @@ function giveEvade(s, uid, x = 6) {
 test('拡張プレイアブル lead a deck, and a match decides whether they are allowed', () => {
   assert.equal(playableNow.extendedPlayable, true);
   for (const playable of ['p_6', 'p_7', 'p_8']) {
-    const deck = { ...randomStrawberryDeck(3), playable };
+    const deck = { ...randomDeck(defaultMatchRules, catalog, 3), playable };
     assert.deepEqual(validateDeck(deck, catalog), []);
     assert.deepEqual(deckRuleErrors(deck, { fruits: ['strawberry'], extendedPlayable: true }, catalog), []);
     assert.match(deckRuleErrors(deck, { fruits: ['strawberry'], extendedPlayable: false }, catalog)[0], /拡張プレイアブル/);

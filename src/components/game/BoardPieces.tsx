@@ -15,10 +15,10 @@ export type ZoneKind = 'yojo' | 'sweet' | 'nap' | 'exile';
 /** The pile's name in words, one column each in the vertical label (「幼女／デッキ」); short words in English. */
 const zoneWords = {
   ja: { yojo: ['幼女', 'デッキ'], sweet: ['お菓子', 'デッキ'], nap: ['お昼寝', '場所'], exile: ['除外', 'ゾーン'] },
-  en: { yojo: ['Girl', 'deck'], sweet: ['Sweets', 'deck'], nap: ['Nap', 'place'], exile: ['Removed', 'zone'] },
+  en: { yojo: ['Girl', 'deck'], sweet: ['Sweets', 'deck'], nap: ['Nap', 'place'], exile: ['Exile', 'zone'] },
 } as const;
 /** The one-word name shown above a pile on low screens. */
-const zoneShort = { ja: { yojo: '幼女', sweet: 'お菓子', nap: 'お昼寝', exile: '除外' }, en: { yojo: 'Girls', sweet: 'Sweets', nap: 'Nap', exile: 'Removed' } } as const;
+const zoneShort = { ja: { yojo: '幼女', sweet: 'お菓子', nap: 'お昼寝', exile: '除外' }, en: { yojo: 'Girls', sweet: 'Sweets', nap: 'Nap', exile: 'Exile' } } as const;
 export function DeckStack({ side, kind, ids, thresholds = [], enabled, drawing = false, thresholdDraw = false, onClick, onInspect }: {
   side: Side; kind: ZoneKind; ids: string[]; thresholds?: number[];
   enabled: boolean; drawing?: boolean; thresholdDraw?: boolean; onClick: () => void; onInspect?: () => void;

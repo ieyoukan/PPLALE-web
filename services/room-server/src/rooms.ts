@@ -165,7 +165,13 @@ export function mixed(ids: string[]) {
     }
     return result;
 }
-export function startMatch(room: Room, catalog: Catalog) {
+/** Recheck prepared decks, including seats already ready when the deck rules changed. */
+export function startMatchIfReady(room: Room, catalog: Catalog): boolean {
+    if (!room.seats.every(seat => seat?.ready)) return false;
+    for (const seat of room.seats) {
+        if (seat && (!seat.deck || roomDeckErrors(seat.deck, room.rules, catalog).length)) seat.ready = false;
+    }
+    if (!room.seats.every(seat => seat?.ready)) return false;
     const decks = room.seats.map(seat => ({ ...seat!.deck!, name: seat!.name, yojo: mixed(seat!.deck!.yojo), sweet: mixed(seat!.deck!.sweet) })) as [Deck, Deck];
     // The room's play rules (fixed order, opening hands, the 後攻's turn-5 PP) are kept in the match itself, so its replay follows them.
     room.state = newGame(decks, catalog, engineRules(room.rules), randomInt(2 ** 32));
@@ -173,6 +179,7 @@ export function startMatch(room: Room, catalog: Catalog) {
     room.record = { id: randomUUID(), startedAt: Date.now() };
     room.match++;
     room.resigned = null;
+    return true;
 }
 export function giveUp(room: Room, seat: Side, reason: MatchEnd = 'resign') {
     if (room.record) room.record.reason = reason;
@@ -249,10 +256,7 @@ export function act(room: Room, seat: Side, body: unknown, catalog: Catalog, now
             if (errors.length) throw new RoomError(400, errors.join(' / '));
             own.deck = request.deck;
             own.ready = true;
-            if (room.seats.every(s => s?.ready)) {
-                startMatch(room, catalog);
-                outcome.started = true;
-            }
+            if (startMatchIfReady(room, catalog)) outcome.started = true;
             break;
         }
         case 'unready':

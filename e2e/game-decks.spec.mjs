@@ -22,8 +22,10 @@ test('a guest makes a deck by tapping and dragging, saves it in the browser and 
   await expect(page.getByRole('heading', { name: 'デッキ編成', exact: true })).toBeVisible();
 
   const pool = page.locator('[data-drop=pool]'), deck = page.locator('[data-drop=deck]');
-  await pool.getByRole('button', { name: /を入れる$/ }).first().click();
-  await pool.getByRole('button', { name: /を入れる$/ }).first().click();
+  const firstCard = pool.getByRole('button', { name: /を入れる$/ }).first();
+  await firstCard.click();
+  await firstCard.click();
+  await expect(firstCard).toBeDisabled();
   // Dragged from the list onto the deck.
   const from = await pool.getByRole('button', { name: /を入れる$/ }).nth(3).boundingBox(), to = await deck.boundingBox();
   await page.mouse.move(from.x + 20, from.y + 30); await page.mouse.down();
@@ -47,7 +49,7 @@ test('a guest makes a deck by tapping and dragging, saves it in the browser and 
   await expect(quick).toBeVisible();
   await quick.getByRole('button', { name: 'コピー', exact: true }).first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^\d+,\d+$/);
-  await quick.getByRole('button', { name: 'プレイアブルを変える' }).click();
+  await quick.getByRole('button', { name: 'プレイアブルを変える', exact: true }).click();
   await quick.getByRole('group', { name: 'プレイアブルを選ぶ' }).getByRole('button').first().click();
   // Review & share returns to the popup when closed.
   await quick.getByRole('button', { name: '確認・共有' }).click();

@@ -284,6 +284,7 @@
 .readyGem { width: 14px; height: 14px; bottom: -7px; border: 2px solid #fff5cc; border-radius: 50%; background: #92d3a3; }
 .tauntCard { box-shadow: 0 0 0 3px #e7a9ba, 0 0 20px #f8bbc28c; }
 .zoneLabel { font-size: clamp(18px, 1.5cqw, 28px); }
+.zoneLabel:lang(en) { font-size: clamp(14px, 1.1cqw, 22px); }
 .deckCount { z-index: 75; pointer-events: none; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; padding: 0; font-size: 22px; line-height: 1; border-radius: 50%; color: var(--brand-cocoa-deep); background: var(--brand-paper); }
 .deckCount small { display: none; }
 .deckContentsButton { pointer-events: auto; cursor: pointer; border: 2px solid var(--brand-pink-edge); }
@@ -294,6 +295,7 @@
 .drawReady .stack { animation: deckLift 1.3s ease-in-out infinite; }
 .drawReady::after { content: '↓'; position: absolute; right: 23%; top: -24%; font: 700 42px Arial, sans-serif; color: #fff8cf; text-shadow: 0 3px #659782, 0 0 12px #619173; animation: beckon 1.2s ease-in-out infinite; }
 .counterLabel { font-size: clamp(18px, 2cqw, 32px); }
+.counterLabel:lang(en) { font-size: clamp(13px, 1.35cqw, 22px); }
 .counterValue { font-size: clamp(24px, 2cqw, 32px); height: 36%; }
 .counterValue small { display: none; }
 .counterControls { gap: 5px; }

@@ -43,15 +43,20 @@ test('randomDeck: the same seed gives the same deck, and seeds reach every allow
   }
 });
 
-test('randomDeck: at most two of a card where the allowed cards are plenty, more only where they are few', () => {
+test('randomDeck: at most two copies per name, even across fruits', () => {
   for (const seed of seeds) {
-    const deck = randomDeck({ fruits: ['strawberry'], extendedPlayable: false }, catalog, seed);
-    for (const id of [...deck.yojo, ...deck.sweet]) assert.ok(count([...deck.yojo, ...deck.sweet], id) <= 2, `${id} seed ${seed}`);
+    const deck = randomDeck(playableNow, catalog, seed);
+    for (const list of [deck.yojo, deck.sweet]) {
+      const names = list.map(id => catalog[id].name);
+      for (const name of names) assert.ok(count(names, name) <= 2, `${name} seed ${seed}`);
+    }
   }
-  // Three kinds of お菓子 cannot fill ten places two at a time.
+  const rules = { fruits: ['strawberry'], extendedPlayable: false };
   const few = Object.fromEntries(Object.entries(catalog).filter(([id, card]) => card.type !== 'sweet' || ['s_6', 's_7', 's_8'].includes(id)));
-  const deck = randomDeck({ fruits: ['strawberry'], extendedPlayable: false }, few, 3);
-  assert.deepEqual(validateDeck(deck, few), []);
+  assert.equal(randomDeck(rules, few, 3), null);
+  const unlimited = { ...rules, twoCardLimit: false };
+  const deck = randomDeck(unlimited, few, 3);
+  assert.deepEqual(deckRuleErrors(deck, unlimited, few), []);
   assert.ok(deck.sweet.some(id => count(deck.sweet, id) > 2));
 });
 

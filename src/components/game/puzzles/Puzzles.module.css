@@ -1,7 +1,7 @@
 .lobby { display: grid; gap: 22px; color: var(--brand-cocoa-deep); }
 .intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 18px; }
-.fruitPicker { display: flex; flex-wrap: wrap; gap: 8px; }
-.fruitPicker a { padding: 8px 16px; border: 1px solid var(--brand-pink-edge); border-radius: 6px; background: var(--brand-paper); color: var(--brand-cocoa-deep); text-decoration: none; }
+.fruitPicker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: min(100%, 42rem); }
+.fruitPicker a { padding: 8px 4px; border: 1px solid var(--brand-pink-edge); border-radius: 6px; background: var(--brand-paper); color: var(--brand-cocoa-deep); text-decoration: none; font-size: 16px; white-space: nowrap; }
 .fruitPicker a[aria-current="page"] { border-color: var(--brand-cocoa); background: var(--brand-vanilla); }
 .fruitPicker a:focus-visible { outline: 3px solid var(--brand-cocoa-deep); outline-offset: 3px; }
 .progress { display: flex; align-items: center; gap: 12px; margin-left: auto; }
@@ -14,8 +14,8 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 /* Each problem uses the ornament frame; hovering keeps it in place. */
 .problem { --pad: 12px 14px 10px; display: grid; gap: 10px; height: 100%; color: var(--brand-cocoa-deep); text-decoration: none; filter: none; transition: transform .16s ease; }
-.problemFooter { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
-.problemFooter > b { font-size: 19px; }
+.problemFooter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0 4px; font-size: 19px; line-height: 1.4; min-height: 2lh; }
+.problemFooter > b { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* Thumbnails are captures of the real game/play board; no second board layout lives here. */
 .icon { display: inline-block; flex-shrink: 0; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .start { display: grid; place-items: center; color: var(--brand-cocoa); font-size: 26px; }
@@ -26,7 +26,7 @@
 .problem:hover .previewPlay, .problem:focus-visible .previewPlay { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .cleared { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 34px; height: 34px; background: var(--brand-sage); color: var(--brand-cocoa-deep); font-size: 18px; font-weight: 700; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 /* 鍵のかかったフルーツ。南京錠とあいことばの欄、伏せた問題の数だけのタイル。 */
-.fruitPicker a { display: inline-flex; align-items: center; gap: 6px; }
+.fruitPicker a { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .fruitPicker .icon { font-size: 16px; }
 .locked { display: grid; gap: 22px; }
 .lockForm { --pad: 22px 24px 18px; display: grid; justify-items: center; gap: 14px; justify-self: center; width: min(100%, 420px); color: var(--brand-cocoa-deep); }

@@ -14,6 +14,7 @@ import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
 import { GameIcon } from '@/components/shared/ui/GameIcon';
 import type { CardInfo } from '@/types/card';
 import { useLaunchpad } from '../launchpad/LaunchpadContext';
+import { usePlaza } from '../plaza/PlazaProvider';
 import type { Place } from '../launchpad/places';
 import { CardImage, CostCurve, byCost, fruitColors, useCards } from './deckParts';
 import { DeckConfirm } from './DeckPopups';
@@ -40,6 +41,8 @@ function Editor({ initial, uid, place, onClose, onStart }: { initial: DeckDraft;
   const { t, fruitLabel } = useI18n();
   const cards = useCards();
   const { back, openAt } = useLaunchpad();
+  const { view } = usePlaza();
+  const limited = view?.rules.twoCardLimit !== false;
   const [deck, setDeck] = useState<DeckDraft>(initial);
   const [kind, setKind] = useState<DeckKind>('yojo');
   const [cost, setCost] = useState<Cost | null>(null), [query, setQuery] = useState('');
@@ -92,9 +95,9 @@ function Editor({ initial, uid, place, onClose, onStart }: { initial: DeckDraft;
     snapshot();
     const picture = from?.querySelector('img');
     flight.current = picture ? { rect: picture.getBoundingClientRect(), src: picture.currentSrc || picture.src } : null;
-    setDeck(current => canAddCard(current, id) ? { ...current, [card.type]: [...current[card.type as DeckKind], id] } : current);
+    setDeck(current => canAddCard(current, id, limited) ? { ...current, [card.type]: [...current[card.type as DeckKind], id] } : current);
     setArrived(id);
-  }, [cards]);
+  }, [cards, limited]);
   const remove = useCallback((id: string) => {
     const card = cards.byId.get(id);
     if (!card || (card.type !== 'yojo' && card.type !== 'sweet')) return;
@@ -145,9 +148,9 @@ function Editor({ initial, uid, place, onClose, onStart }: { initial: DeckDraft;
           {fruitsShown.map(fruit => <section key={fruit} className={styles.fruitGroup} aria-label={fruitLabel(fruit)}>
             <h4 className={styles.fruitHead}><i className={styles.dot} style={{ background: fruitColors[fruit as keyof typeof fruitColors] }} />{fruitLabel(fruit)}</h4>
             <div className={styles.poolCards}>{pool.filter(card => card.fruit === fruit).sort((a, b) => order(a.id, b.id)).map(card => {
-              const n = count(card.id), full = !canAddCard(deck, card.id);
+              const n = count(card.id), full = !canAddCard(deck, card.id, limited);
               return <div key={card.id} className={styles.poolCard} data-in={n > 0 || undefined} data-full={full || undefined}>
-                <button type="button" className={styles.cardButton} aria-label={`${card.name}${t('を入れる')}`} disabled={full && !n} data-drag="pool"
+                <button type="button" className={styles.cardButton} aria-label={`${card.name}${t('を入れる')}`} disabled={full} data-drag="pool"
                   onPointerDown={event => drag.start(event, card.id, 'pool')} onClick={event => { if (!drag.consumeClick()) add(card.id, event.currentTarget); }}>
                   <CardImage card={card} sizes="150px" />
                 </button>
@@ -180,7 +183,7 @@ function Editor({ initial, uid, place, onClose, onStart }: { initial: DeckDraft;
     </div>
     {drag.ghost}
     {zoomed && <CardDetail card={zoomed} details onClose={() => setZoomed(null)} returnFocusRef={zoomFrom}
-      canAddToDeck={card => canAddCard(deck, card.id)} onAddToDeck={card => add(card.id)} isInDeck={count(zoomed.id) > 0} handleCardRemove={card => remove(card.id)} />}
+      canAddToDeck={card => canAddCard(deck, card.id, limited)} onAddToDeck={card => add(card.id)} isInDeck={count(zoomed.id) > 0} handleCardRemove={card => remove(card.id)} />}
     {confirming && <DeckConfirm deck={{ ...deck, playable: deck.playable }} uid={uid} cards={cards} onClose={() => setConfirming(false)} />}
   </div>;
 }

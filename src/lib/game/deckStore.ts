@@ -98,12 +98,13 @@ export async function deleteDeck(uid: string | null, id: string) {
   window.dispatchEvent(new CustomEvent(DECKS_CHANGED, { detail: { id } }));
 }
 
-/** Whether one more of `id` fits: the deck's size, and the お菓子 a deck may hold only one of (game-core `singleCopy`). */
-export function canAddCard(deck: Pick<DeckDraft, 'yojo' | 'sweet'>, id: string): boolean {
-  const kind = gameCatalog[id]?.type;
+/** Whether one more card fits under the deck size and copy limits. */
+export function canAddCard(deck: Pick<DeckDraft, 'yojo' | 'sweet'>, id: string, limited: boolean): boolean {
+  const card = gameCatalog[id], kind = card?.type;
   if (kind !== 'yojo' && kind !== 'sweet') return false;
   const list = deck[kind];
-  return list.length < DECK_LIMITS[kind] && !(singleCopy(gameCatalog, id) && list.includes(id));
+  if (list.length >= DECK_LIMITS[kind] || (singleCopy(gameCatalog, id) && list.includes(id))) return false;
+  return !limited || list.filter(other => gameCatalog[other]?.name === card.name).length < 2;
 }
 
 export const asGameDeck = (deck: DeckDraft): Deck => ({ name: deck.name, yojo: deck.yojo, sweet: deck.sweet, playable: deck.playable ?? '', ...(deck.subPlayable && { subPlayable: deck.subPlayable }), ...(deck.sleeve && deck.sleeve !== 'red' && { sleeve: deck.sleeve }) });

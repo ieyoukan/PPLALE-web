@@ -29,7 +29,7 @@ export default function CardGallery() {
   const card = open ? locale === 'en' && englishCard(open) || displayCards[open] : null;
   return <><div className={styles.gallery} inert={!!card}>
     <div className={styles.tabs} role="tablist" aria-label={t('カードの種類')}>{groups.map(g =>
-      <button key={g.id} role="tab" aria-selected={group === g.id} onClick={() => setGroup(g.id)}>{t(g.label)}<small>{all.filter(g.has).length}</small></button>)}
+      <button key={g.id} role="tab" aria-selected={group === g.id} title={t(g.label)} onClick={() => setGroup(g.id)}><span>{t(g.label)}</span><small>{all.filter(g.has).length}</small></button>)}
     </div>
     <ul className={styles.grid}>{shown.map(id => <li key={id}>
       <button onClick={event => { trigger.current = event.currentTarget; setOpen(id); }} aria-label={cardName(id, displayCards[id].name)}><GameCard id={id} sizes="(max-width: 700px) 30vw, 180px" /></button>

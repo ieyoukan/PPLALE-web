@@ -39,7 +39,7 @@ export function parseRoomRules(value: unknown): RoomRules | null {
 export const roomDeckErrors = (deck: Deck, rules: RoomRules, catalog: Catalog): string[] => deckRuleErrors(deck, rules, catalog, 'このルーム');
 
 /** 準備画面と共有文で使うルールの要約。 */
-export const describeRoomRules = (rules: RoomRules) => [describeMatchRules(rules), describePlayRules(rules), `観戦：${rules.spectators ? 'あり' : 'なし'}`, `1ターン：${rules.turnSeconds ? `${rules.turnSeconds / 60}分` : '無制限'}`].filter(Boolean).join(' ／ ');
+export const describeRoomRules = (rules: RoomRules) => [describeMatchRules(rules), `2枚制限：${rules.twoCardLimit === false ? 'なし' : 'あり'}`, describePlayRules(rules), `観戦：${rules.spectators ? 'あり' : 'なし'}`, `1ターン：${rules.turnSeconds ? `${rules.turnSeconds / 60}分` : '無制限'}`].filter(Boolean).join(' ／ ');
 
 /** サーバーのターン時計。相手の選択待ちではdeadlineをnullにし、remainingMsを固定する。 */
 export interface RoomTurnClock {

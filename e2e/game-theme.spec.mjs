@@ -2,6 +2,31 @@ import { test, expect } from '@playwright/test';
 const base = process.env.PPLALE_ROOM_TEST_URL;
 test.skip(!base, 'set PPLALE_ROOM_TEST_URL to a web app connected to a room server');
 
+test('the room editor saves and resets the two-copy limit', async ({ page }) => {
+  await page.goto(`${base}/game/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForURL(/\/game\/room\/\d{6}\/$/, { timeout: 45_000 });
+  const open = page.getByRole('button', { name: 'ルール', exact: true });
+  await open.click();
+  const rules = page.getByRole('dialog', { name: 'ルームを編集' });
+  const limit = rules.getByRole('radiogroup', { name: '同名カードの枚数制限' });
+  const limited = limit.getByRole('radio', { name: '2枚まで' });
+  const unlimited = limit.getByRole('radio', { name: '制限なし' });
+  const save = rules.getByRole('button', { name: '保存', exact: true });
+  await expect(limited).toBeChecked();
+  await expect(save).toBeInViewport({ ratio: 1 });
+  await unlimited.click();
+  await save.click();
+  await expect(rules).toBeHidden();
+  await open.click();
+  await expect(unlimited).toBeChecked();
+  await rules.getByRole('button', { name: '公式ルールにもどす' }).click();
+  await expect(limited).toBeChecked();
+  await save.click();
+  await expect(rules).toBeHidden();
+  await open.click();
+  await expect(limited).toBeChecked();
+});
+
 for (const theme of ['light', 'dark']) test(`game labels and native selects stay readable in ${theme} mode`, async ({ page }) => {
   await page.emulateMedia({ colorScheme: theme });
   await page.addInitScript(value => localStorage.setItem('themeMode', value), theme);

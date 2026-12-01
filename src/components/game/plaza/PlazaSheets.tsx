@@ -105,22 +105,21 @@ export function RulesSheet({ view, onClose }: { view: RoomView; onClose: () => v
     } catch (failure) { setError(failure instanceof Error ? failure.message : '保存できませんでした'); }
     finally { setBusy(false); }
   };
-  return <Sheet title={t(mine ? 'ルームを編集' : 'このルームのルール')} onClose={onClose} wide>
+  const footer = mine ?
+    <OrnateFrame as="button" size="line" className={styles.primaryButton} disabled={busy || !name.trim()} onClick={() => void save()}><GameIcon name="check" /><span data-ui-title>{t(busy ? '保存中…' : playing ? '保存（次の対戦から）' : '保存')}</span></OrnateFrame>
+    : <span className={styles.note}>{t('ルールを変えられるのはオーナーだけです。')}</span>;
+  return <Sheet title={t(mine ? 'ルームを編集' : 'このルームのルール')} onClose={onClose} wide footer={footer}>
     {mine && <label className={styles.roomName}>{t('ルーム名')}<input value={name} onChange={event => setName(Array.from(event.target.value).slice(0, MAX_ROOM_NAME_LENGTH).join(''))} disabled={busy} autoComplete="off" /></label>}
     <div className={mine ? undefined : styles.readOnly} inert={!mine || busy}>
       <RulePicker rules={rules} onChange={next => setRules(current => ({ ...current, doublePlayable: undefined, ...next }))} compact double />
-      {/* The play rules replace all three fields: one left out goes back to the official rule. */}
+      {/* The picker replaces these fields together. An omitted setting returns to its default. */}
       <PlayRulesPicker rules={rules} seats={[view.players[0]?.name, view.players[1]?.name]}
-        onChange={next => setRules(current => ({ ...current, firstSeat: undefined, openingHand: undefined, secondBoost: undefined, ...next }))} />
+        onChange={next => setRules(current => ({ ...current, twoCardLimit: undefined, firstSeat: undefined, openingHand: undefined, secondBoost: undefined, ...next }))} />
       <div className={styles.turnChoice} role="radiogroup" aria-label={t('1ターンの時間')}>
         <GameIcon name="timer" />
         {TURNS.map(seconds => <button key={seconds ?? 0} role="radio" aria-checked={rules.turnSeconds === seconds} onClick={() => setRules(current => ({ ...current, turnSeconds: seconds }))}>{seconds ? t('{minutes}分', { minutes: seconds / 60 }) : '∞'}</button>)}
       </div>
     </div>
     {error && <p className={styles.note} role="alert">{gameText(error)}</p>}
-    <div className={styles.sheetFoot}>
-      {mine ? <OrnateFrame as="button" size="line" className={styles.primaryButton} disabled={busy || !name.trim()} onClick={() => void save()}><GameIcon name="check" /><span data-ui-title>{t(busy ? '保存中…' : playing ? '保存（次の対戦から）' : '保存')}</span></OrnateFrame>
-        : <span className={styles.note}>{t('ルールを変えられるのはオーナーだけです。')}</span>}
-    </div>
   </Sheet>;
 }

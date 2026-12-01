@@ -18,13 +18,14 @@
 .playerText small { font: clamp(11px, 1.3cqw, 16px) Georgia, 'Times New Roman', serif; letter-spacing: .12em; color: #e7c3e2; }
 .playerText b { max-width: 44cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(16px, 2.4cqw, 30px); text-shadow: 0 2px 6px #000; }
 
-.orderPlate { height: min(21cqh, 28cqw); aspect-ratio: 1.45 / 1; display: grid; place-items: center; border: 3px solid #fffdeb; border-radius: 14px; outline: 2px dotted #a88667; outline-offset: -10px; background: radial-gradient(circle at 50% 40%, #fffdeb 20%, var(--plate-glow)); box-shadow: 0 0 0 3px #a88667, 0 12px 24px #000a; animation: plateIn .6s .35s cubic-bezier(.2, 1.2, .3, 1) both; }
+.orderPlate { height: min(21cqh, 28cqw); aspect-ratio: 1.45 / 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; border: 3px solid #fffdeb; border-radius: 14px; outline: 2px dotted #a88667; outline-offset: -10px; background: radial-gradient(circle at 50% 40%, #fffdeb 20%, var(--plate-glow)); box-shadow: 0 0 0 3px #a88667, 0 12px 24px #000a; animation: plateIn .6s .35s cubic-bezier(.2, 1.2, .3, 1) both; }
 .plateFirst { --plate-glow: #f4b0bb; }
 .plateSecond { --plate-glow: #b3d788; }
 .orderPlate strong { display: flex; align-items: center; font-size: min(12cqh, 16cqw); font-weight: 900; line-height: 1; color: #6b4a3a; filter: drop-shadow(0 3px 0 #fffdeb); }
 .orderPlate strong span { display: inline-block; }
-.orderPlate strong span:first-child { transform: translate(.06em, -.12em); }
-.orderPlate strong span:last-child { font-size: .74em; transform: translate(-.08em, .26em); }
+.orderPlate strong span:first-child:not(:only-child) { transform: translate(.06em, -.12em); }
+.orderPlate strong span + span { font-size: .74em; transform: translate(-.08em, .26em); }
+.orderPlate strong span:only-child { font-size: min(7cqh, 10cqw); }
 
 .versusMiddle { position: relative; display: grid; place-items: center; padding: clamp(2px, 1cqh, 10px) 0; }
 .versusBeam { position: absolute; top: 50%; left: -10cqw; right: -10cqw; height: 3px; transform: translateY(-50%); background: linear-gradient(90deg, #fffdeb00, #fffdeb 20%, #fffdeb 80%, #fffdeb00); box-shadow: 0 0 14px 4px #ffef93, 0 0 44px 12px #f4b0bb; animation: versusBeam .6s .2s ease-out both; }

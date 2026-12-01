@@ -296,7 +296,7 @@ export const menus: Record<string, string> = {
   '手番': 'Turn',
   '投了': 'Resigned',
   '拒否': 'Rejected',
-  '拡張プレイアブル': 'Extended playable',
+  '拡張プレイアブル': 'Extended',
   '挑戦する': 'Try it',
   '接続の確認': 'Connection check',
   '接続を確認して、もう一度お試しください。': 'Check your connection and try again.',

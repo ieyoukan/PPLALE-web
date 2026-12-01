@@ -28,14 +28,17 @@ const destinations = [
 ] as const;
 
 export function LaunchpadHome({ onHome, onShare }: { onHome: () => void; onShare: () => void }) {
-  const { openAt } = useLaunchpad(), { view } = usePlaza(), { t } = useI18n();
+  const { openAt } = useLaunchpad(), { view } = usePlaza(), { t, locale } = useI18n();
   return <div className={styles.home}>
     <CurrentRoomBanner />
     <GuestSignInPrompt compact />
     <section aria-label={t('クイックリンク')}>
-      <nav className={styles.destinations} aria-label={t('ゲームの画面')}>{destinations.map(({ target, character, tone, icon }) =>
-        <CharacterDestination key={target} character={character} tone={tone} icon={icon} label={t(target === 'discover' ? 'ルーム' : sectionInfo[target].label)}
-          onClick={() => openAt({ section: target })} />)}</nav>
+      <nav className={styles.destinations} aria-label={t('ゲームの画面')}>{destinations.map(({ target, character, tone, icon }) => {
+        const { label, shortLabel } = sectionInfo[target];
+        return <CharacterDestination key={target} character={character} tone={tone} icon={icon}
+          label={t(target === 'discover' ? 'ルーム' : label)} shortLabel={locale === 'en' && shortLabel ? t(shortLabel) : undefined}
+          onClick={() => openAt({ section: target })} />;
+      })}</nav>
     </section>
     <div className={styles.quick} role="group" aria-label={t('ルームの操作')}>
       <button onClick={onHome}><GameIcon name="home" /><span>{t('ホーム')}</span></button>

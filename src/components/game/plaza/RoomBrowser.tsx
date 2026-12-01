@@ -99,6 +99,7 @@ export function RoomBrowser({ onCreate, onEntered }: { onCreate: () => void; onE
           <span><GameIcon name="rules" />{t('{fruit}まで', { fruit: fruitLabel(chosen.rules.fruits.at(-1)!) })}</span>
           <span>{t(chosen.rules.extendedPlayable ? '拡張あり' : '通常')}</span>
           {chosen.rules.doublePlayable && <span>{t('ダブル')}</span>}
+          {chosen.rules.twoCardLimit === false && <span>{t('2枚制限なし')}</span>}
           <span><GameIcon name="timer" />{chosen.rules.turnSeconds ? t('{minutes}分', { minutes: chosen.rules.turnSeconds / 60 }) : t('無制限')}</span>
           {/* Only the play rules that differ from the official ones are shown. */}
           {chosen.rules.firstSeat !== undefined && <span>{t('先攻固定')}</span>}

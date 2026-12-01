@@ -38,6 +38,20 @@ test('s_36 チョコミントタワー: blocked before own turn6, spends ice on 
   let s = arena({ me: { hand: ['s_36'], turns: 5 } }); assert.match(applyCommand(s, { type: 'play', actor: 0, uid: hand(s)[0] }, catalog).error, /使えません/);
   s = arena({ me: { hand: ['s_36'], turns: 6 } }); s = draws(choose(playFirst(s, 's_36'), '4')); assert.equal(s.players[1].points, 8); assert.equal(s.players[0].ice, 0);
 });
+test('s_25 → s_36: only the ice gained is doubled, and each ice spent reduces points by one', () => {
+  for (const stored of [0, 3]) {
+    let s = arena({ me: { hand: ['s_25', 's_36'], turns: 6, pp: 12 }, foe: { points: 15 } });
+    s.players[0].ice = stored;
+    s = playFirst(playFirst(s, 's_25'), 's_36');
+    const gained = 8;
+    assert.equal(s.players[0].ice, stored + gained);
+    assert.equal(s.players[0].sweetBoost, 0);
+    assert.equal(optionIds(s).at(-1), String(stored + gained));
+    s = draws(choose(s, String(gained)));
+    assert.equal(s.players[0].ice, stored);
+    assert.equal(s.players[1].points, 15 - gained);
+  }
+});
 test('s_37 カップケーキ: draws exactly one chosen card', () => {
   let s = playFirst(arena({ me: { hand: ['s_37'] } }), 's_37'); s = draws(s, 'sweet'); assert.equal(hand(s).length, 1); assert.equal(catalog[s.cards[hand(s)[0]].cardId].type, 'sweet');
 });

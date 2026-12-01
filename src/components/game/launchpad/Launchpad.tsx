@@ -24,8 +24,13 @@ import styles from './Launchpad.module.css';
 
 export function Launchpad({ stack, choose }: { stack: Place[]; choose: (section: Section) => void }) {
   const { close: onClose, expanded, setExpanded, place, back } = useLaunchpad();
-  const { t } = useI18n();
-  const tabLabel = (section: Section) => t(section === 'home' ? 'ホーム' : section === 'discover' ? 'ぷぷりえーる' : sectionInfo[section].label);
+  const { t, locale } = useI18n();
+  const tabLabel = (section: Section) => {
+    if (section === 'home') return t('ホーム');
+    if (section === 'discover') return t('ぷぷりえーる');
+    const { label, shortLabel } = sectionInfo[section];
+    return t(locale === 'en' && shortLabel ? shortLabel : label);
+  };
   const plaza = usePlaza();
   const chatOpen = useRoomChatOpen();
   const [panel, setPanel] = useState<RoomPanel | null>(null);

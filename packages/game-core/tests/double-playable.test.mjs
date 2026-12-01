@@ -2,10 +2,10 @@
 // 共通スキルの回数は2枚で共有し、控えのパッシブも発動する（2026-11-22 ユーザー指定）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deckRuleErrors, engineRules, legalMoves, newGame, parseMatchRules, playableView, restoreGame, sandboxRules, skillLimits, skillPrice, validateDeck } from '../dist/index.js';
+import { deckRuleErrors, defaultMatchRules, engineRules, legalMoves, newGame, parseMatchRules, playableView, randomDeck, restoreGame, sandboxRules, skillLimits, skillPrice, validateDeck } from '../dist/index.js';
 import { arena, catalog, choose, failure, field, newest, playFirst, run, skill } from './helpers.mjs';
 
-const deck = { name: 'テスト', yojo: Array(20).fill('y_2'), sweet: Array(10).fill('s_19'), playable: 'p_0', subPlayable: 'p_1' };
+const deck = { ...randomDeck(defaultMatchRules, catalog, 1), name: 'テスト', playable: 'p_0', subPlayable: 'p_1' };
 /** Puts `playable` in reserve for `side`, with all its uses. */
 function withReserve(s, side, playable) {
   const p = s.players[side];

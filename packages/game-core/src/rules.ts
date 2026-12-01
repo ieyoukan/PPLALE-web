@@ -24,6 +24,8 @@ export interface MatchRules {
      * Left out: no (a deck that has one plays with its first playable alone).
      */
     doublePlayable?: boolean;
+    /** false: allow more than two cards of the same name. Left out: up to two. */
+    twoCardLimit?: false;
 }
 export const defaultMatchRules: MatchRules = { fruits: ['strawberry'], extendedPlayable: false };
 /** What the engine can play today. Rules cannot allow more than this; it grows as cards are implemented. */
@@ -46,6 +48,7 @@ export function parseMatchRules(value: unknown): MatchRules | null {
     return newest ? {
         fruits: fruitsUpTo(newest).filter(fruit => playableNow.fruits.includes(fruit)), extendedPlayable: raw?.extendedPlayable === true && playableNow.extendedPlayable,
         ...(raw?.doublePlayable === true && { doublePlayable: true }),
+        ...(raw?.twoCardLimit === false && { twoCardLimit: false as const }),
     } : null;
 }
 
@@ -62,7 +65,18 @@ export function deckRuleErrors(deck: Deck, rules: MatchRules, catalog: Catalog, 
     const playables = rules.doublePlayable && deck.subPlayable ? [deck.playable, deck.subPlayable] : [deck.playable];
     if (playables.some(id => isExtendedPlayable(catalog, id)) && !rules.extendedPlayable) errors.push(`${where}では拡張プレイアブルを使えません`);
     if (deck.sweet.some(id => retired(id, rules))) errors.push('ぷぷりえーるはオレンジ環境以降では使用できません');
-    return errors.length ? errors : validateDeck(rules.doublePlayable ? deck : withoutSubPlayable(deck), catalog);
+    if (errors.length) return errors;
+    const invalid = validateDeck(rules.doublePlayable ? deck : withoutSubPlayable(deck), catalog);
+    if (invalid.length || rules.twoCardLimit === false) return invalid;
+    for (const list of [deck.yojo, deck.sweet]) {
+        const counts = new Map<string, number>();
+        for (const id of list) {
+            const name = catalog[id].name, count = (counts.get(name) ?? 0) + 1;
+            counts.set(name, count);
+            if (count === 3) errors.push(`${name}は同名で2枚までです`);
+        }
+    }
+    return errors;
 }
 /** The deck as it plays where the rules allow one playable only. */
 export function withoutSubPlayable(deck: Deck): Deck {
@@ -81,11 +95,21 @@ export function randomDeck(rules: MatchRules, catalog: Catalog, seed: number): D
     const rng = { rng: seed >>> 0 };
     const cards = (kind: 'yojo' | 'sweet', count: number): string[] | null => {
         const ids = Object.keys(catalog).filter(id => deckCard(catalog, id, kind) && rules.fruits.includes(catalog[id].fruit as Fruit) && !retired(id, rules));
-        // Up to two of a card, as decks are usually built; more only where the allowed cards are too few.
         const repeatable = ids.filter(id => !singleCopy(catalog, id));
         const pool = [...ids, ...repeatable];
-        while (pool.length < count && repeatable.length) pool.push(...repeatable);
-        return pool.length < count ? null : shuffled(rng, pool).slice(0, count).sort((a, b) => cardNumber(a) - cardNumber(b));
+        if (rules.twoCardLimit === false) {
+            while (pool.length < count && repeatable.length) pool.push(...repeatable);
+        }
+        if (pool.length < count) return null;
+        const counts = new Map<string, number>(), picked: string[] = [];
+        for (const id of shuffled(rng, pool)) {
+            const name = catalog[id].name, copies = counts.get(name) ?? 0;
+            if (rules.twoCardLimit !== false && copies >= 2) continue;
+            counts.set(name, copies + 1);
+            picked.push(id);
+            if (picked.length === count) return picked.sort((a, b) => cardNumber(a) - cardNumber(b));
+        }
+        return null;
     };
     const playables = Object.keys(playableSkills).filter(id => catalog[id]?.type === 'playable' && (rules.extendedPlayable || !isExtendedPlayable(catalog, id)));
     const yojo = cards('yojo', 20), sweet = cards('sweet', 10);
