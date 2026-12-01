@@ -74,6 +74,37 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 844, height: 390 
       await expect.poll(async () => (await savedGame(page)).players[0].hand.length).toBe(1);
       expect((await savedGame(page)).cards[jonko].damage).toBe(0);
     });
+
+    test('ability labels leave both card faces clear and all abilities are readable in the detail view', async ({ page }) => {
+      const s = arena({ me: { field: ['y_6'] }, foe: { field: ['y_8'] } });
+      const [near] = field(s), [far] = field(s, 1);
+      Object.assign(s.cards[near], { keywords: ['charge', 'pierce', 'guard', 'taunt'], shield: true, hpBonus: 2 });
+      await loadBoard(page, s);
+      const ownCard = page.locator(`[data-unit="${near}"]`);
+      const otherCard = page.locator(`[data-unit="${far}"]`);
+      await expect(ownCard).toHaveAccessibleDescription('突撃・貫通・防衛・挑発・バリア');
+      await expect(ownCard.getByText('+3', { exact: true })).toBeVisible();
+      const ownFace = await ownCard.getByRole('img', { name: 'ほーずき' }).boundingBox();
+      const otherFace = await otherCard.getByRole('img', { name: 'ちょり' }).boundingBox();
+      for (const label of ['防衛', '挑発']) {
+        const bounds = await ownCard.getByText(label, { exact: true }).boundingBox();
+        expect(bounds.y).toBeGreaterThan(ownFace.y + ownFace.height);
+      }
+      const otherLabel = await otherCard.getByText('防衛', { exact: true }).filter({ visible: true }).boundingBox();
+      expect(otherLabel.y + otherLabel.height).toBeLessThan(otherFace.y);
+      const turnCounter = await page.getByRole('region', { name: 'あなたの盤面' }).getByRole('button', { name: /ターン数/ }).first().boundingBox();
+      const lastLabel = await ownCard.getByText('挑発', { exact: true }).boundingBox();
+      expect(lastLabel.y + lastLabel.height).toBeLessThan(turnCounter.y);
+
+      await ownCard.click({ button: 'right' });
+      const detail = page.getByRole('complementary', { name: 'カード情報' });
+      await expect(detail.getByText('バリア', { exact: true })).toBeVisible();
+      const detailFace = await detail.getByRole('img', { name: 'ほーずき' }).boundingBox();
+      for (const label of ['突撃', '貫通', '防衛', '挑発', 'バリア']) {
+        const bounds = await detail.getByText(label, { exact: true }).boundingBox();
+        expect(bounds.x).toBeGreaterThan(detailFace.x + detailFace.width);
+      }
+    });
   });
 }
 

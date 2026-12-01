@@ -42,7 +42,7 @@
 .near .field { top: 51.5%; }
 .far .field { top: 29.1%; transform: rotate(180deg); }
 .fieldSlot {
-  position: relative; box-sizing: border-box; width: 100%; height: auto; min-height: 0; aspect-ratio: 533 / 800; align-self: start;
+  position: relative; box-sizing: border-box; width: min(100%, 77px); height: auto; min-height: 0; aspect-ratio: 533 / 800; align-self: start; justify-self: center;
   padding: 0; min-width: 0; border: .35cqw solid #86b9e8; border-radius: 0;
   background: #69adeaa6; box-shadow: inset 0 0 0 .36cqw #fff9e5c9, 0 0 0 .08cqw #f6f4e5aa;
   transition: outline .15s, filter .15s;
@@ -75,9 +75,25 @@
 .increasedCost { border-color: #d09299; color: #a24758; }
 @keyframes costChanged { from { transform: scale(1.4); filter: brightness(1.35); } to { transform: scale(1); filter: brightness(1); } }
 .readyGem { position: absolute; bottom: -.7cqw; left: calc(50% - 3px); width: 7px; height: 7px; transform: rotate(45deg); background: #9bdeb3; box-shadow: 0 0 7px #68cd90; }
-.keywordBadges { position: absolute; top: 6px; left: -6px; right: -6px; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 7; pointer-events: none; }
-.keywordBadges > span { box-sizing: border-box; max-width: 100%; padding: 2px 4px; border: 1px solid #d6b78c; border-radius: 8px; background: #fff8e9; color: #745837; font: 700 clamp(18px, 1.7cqw, 24px) Arial, sans-serif; line-height: 1.15; text-align: center; box-shadow: 0 3px 4px #543a4655; }
-.keywordBadges .tauntBadge { border-color: #d98da9; background: #ffe8ef; color: #9f4466; }
+.keywordBadges { display: flex; flex-wrap: wrap; gap: 4px; }
+.keywordBadges > span {
+  box-sizing: border-box; max-width: 100%; padding: 2px 5px;
+  border: 1px solid var(--brand-control-edge); border-radius: var(--brand-panel-radius);
+  background: var(--brand-cream); color: var(--brand-cocoa-deep);
+  font: 700 16px/1.25 Arial, sans-serif; overflow-wrap: anywhere;
+}
+.keywordBadges .tauntBadge { border-color: var(--brand-pink-edge); background: var(--brand-blush); }
+.fieldAbilities {
+  position: absolute; top: calc(100% + 8px); inset-inline: -.35cqw; z-index: 7; pointer-events: none;
+  flex-flow: column nowrap; align-items: center; gap: 2px;
+}
+.buffMarble ~ .fieldAbilities { top: calc(100% + 17px); }
+.fieldAbilities > span { display: flex; align-items: center; gap: 2px; padding: 1px 2px; font-size: clamp(12px, 1.25cqw, 14px); line-height: 1; }
+.fieldAbilities:lang(en) > span { font-size: 11px; }
+.fieldAbilities > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fieldAbilities img { flex-shrink: 0; object-fit: contain; }
+.fieldAbilities small { flex-shrink: 0; border-inline-start: 1px solid var(--brand-pink-edge); padding-inline-start: 3px; font-size: inherit; }
+.far .fieldAbilities { rotate: 180deg; flex-direction: column-reverse; }
 .deckYojo, .deckSweet, .napZone, .exileZone { position: absolute; width: 14.4%; height: 21%; pointer-events: auto; }
 .near .deckYojo { right: 6.1%; top: 76.1%; }
 .near .deckSweet { right: 6.9%; top: 50.7%; }
@@ -123,9 +139,9 @@
 .playableCard { position: absolute; width: 61%; aspect-ratio: 533 / 800; top: 14%; left: 19.5%; filter: drop-shadow(1px 2px 3px #51443a55); }
 
 /* ダブルプレイアブル: the reserve card waits behind the front one, a little smaller and lower. */
-/* The zone is the frame; the button inside it opens the skills. The reserve card sits at its upper corner, clear of the front card. */
+/* The zone is the frame; the button inside it opens the skills. The reserve sits beside the front card, clear of the field labels. */
 .playableButton { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.reserveCard { position: absolute; left: 80%; top: -22%; width: 42%; aspect-ratio: 533 / 800; padding: 0; border: 0; background: none; filter: drop-shadow(1px 2px 3px #51443a55) saturate(.75) brightness(.92); cursor: pointer; }
+.reserveCard { position: absolute; left: 80%; top: 12%; width: 42%; aspect-ratio: 533 / 800; padding: 0; border: 0; background: none; filter: drop-shadow(1px 2px 3px #51443a55) saturate(.75) brightness(.92); cursor: pointer; }
 .reserveCard:disabled { cursor: default; }
 .reserveCard:not(:disabled):hover { filter: drop-shadow(1px 2px 3px #51443a55); }
 .reserveCard:focus-visible { outline: 3px solid var(--brand-cocoa); outline-offset: 2px; }
@@ -273,7 +289,9 @@
 .tableViewport { width: 100%; height: 100%; overflow: auto; }
 .table { width: max(900px, 100cqw); height: 100cqh; min-height: 440px; aspect-ratio: auto; perspective: 1600px; }
 .mat { box-shadow: inset 0 0 25px #ac714426; }
-.near .field { top: 50%; }
+/* Wide tables need the same vertical clearance for the labels above the player counters. */
+.near .field { top: 49.5%; }
+@container (min-width: 1000px) { .near .field { top: 48%; } }
 .far .field { top: 26%; }
 .fieldSlot { touch-action: none; }
 .fieldSlot .cardImage { transition: transform .2s, filter .2s; }
@@ -461,9 +479,10 @@
 .cardSelectionActions { gap: 10px; }
 .inspection { inset: 8px; width: auto; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; gap: 12px; overflow: visible; pointer-events: none; }
 .inspection > .inspectImage { width: auto; height: min(calc(100cqh - 16px), calc((100cqw - 248px) * 800 / 533)); margin: 0; flex-shrink: 0; box-shadow: 12px 22px 24px #36243588; pointer-events: auto; }
-.inspectSide { display: flex; flex-direction: column; align-items: stretch; gap: 14px; max-width: 216px; pointer-events: none; }
-.inspectActions { max-width: 216px; padding: 16px; border-radius: 22px; background: #fff9f0f5; box-shadow: 0 7px 18px #38263855; font-size: 22px; pointer-events: auto; }
+.inspectSide { display: flex; flex-direction: column; align-items: stretch; gap: 14px; max-width: 216px; max-height: 100%; pointer-events: none; }
+.inspectActions { max-width: 216px; padding: 16px; border-radius: 22px; background: #fff9f0f5; box-shadow: 0 7px 18px #38263855; font-size: 22px; overflow: auto; pointer-events: auto; }
 .inspectActions > p { margin: 0; font-size: 22px; line-height: 1.5; }
+.inspectActions .keywordBadges { margin-top: 8px; }
 @keyframes selectCard { from { opacity: .4; transform: translateY(45px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @container stage (max-width: 600px) and (min-height: 601px) {
   .cardSelection { inset: 8px; flex-direction: column; gap: 8px; }
@@ -481,9 +500,7 @@
 .selectedCardImage .damageMarble, .selectedCardImage .buffMarble, .selectedCardImage .costMarble, .inspectImage .damageMarble, .inspectImage .buffMarble, .inspectImage .costMarble { --marble-size: 64px; font-size: 30px; }
 .selectedCardImage .buffMarble, .inspectImage .buffMarble { bottom: 6%; }
 .selectedCardImage .costMarble > span, .inspectImage .costMarble > span { font-size: 26px; }
-.inspectImage .keywordBadges { top: 8px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; }
-.inspectImage .keywordBadges > span { max-width: none; font-size: 26px; padding: 6px 12px; }
-.far .keywordBadges > span, .far .whiteMarble, .far .deckCount { transform: rotate(180deg); }
+.far .whiteMarble, .far .deckCount { transform: rotate(180deg); }
 /* The far cards are upside down: the marbles stay beside the printed attack / HP and only the digits turn. */
 .far .attackMarble, .far .hpMarble { transform: rotate(180deg); }
 .far .damageMarble { transform: rotate(171deg); }

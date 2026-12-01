@@ -1,7 +1,7 @@
 'use client';
 
 import { availablePpMaximum } from '@pplale/game-core';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useId, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { DeckKind, Side } from '@pplale/game-core';
 import { displayCards, gameCatalog } from '@/lib/game/catalog';
@@ -15,6 +15,7 @@ import { Counter, DeckStack } from '../BoardPieces';
 import type { ZoneKind } from '../BoardPieces';
 import { CardChoiceMark } from './ChoiceTray';
 import { GameCard } from '../GameCard';
+import { CardAbilities, useCardAbilities } from '../CardAbilities';
 import styles from '../BoardEmulator.module.css';
 
 const FIELD_SLOTS = 7;
@@ -122,6 +123,8 @@ function FieldSlot({ side, slot }: { side: Side; slot: number }) {
   const { t } = useI18n();
   const cardName = useCardName();
   const uid = game.players[side].field.find(id => game.cards[id].slot === slot), card = uid ? game.cards[uid] : null;
+  const abilities = useCardAbilities(card);
+  const abilityDescriptionId = useId();
   const pending = board.pendingPlay?.side === side && board.pendingPlay.slot === slot ? board.pendingPlay : null;
   const displayed = card?.cardId ?? pending?.cardId;
   // A card that comes onto this slot while the board is shown lands with an effect (not one already there when it opened).
@@ -147,6 +150,7 @@ function FieldSlot({ side, slot }: { side: Side; slot: number }) {
   const hold = longPress(() => { if (uid) { drag.cancel(); board.setPanel({ type: 'inspect', uid }); } });
   return <button data-slot={slot} data-side={side} data-unit={uid} data-choice-selected={choiceSelected || undefined} aria-pressed={uid && board.cardChoice.selection?.candidates.includes(uid) ? choiceSelected : undefined} data-pending-play={pending?.uid} data-queued-target={(uid && board.queuedAttack?.target === uid) || undefined} data-landing={(!!here && here === landed) || undefined} data-aim-ok={(targeting || placing) || undefined} aria-busy={!!pending || undefined} disabled={!!pending || !!attacker && side !== view && !targeting} className={classes}
     aria-label={t(side === 0 ? 'あなたの場 {slot} {card}' : '相手の場 {slot} {card}', { slot: slot + 1, card: displayed ? cardName(displayed, displayCards[displayed].name) : t('空き') })}
+    aria-describedby={abilities.length ? abilityDescriptionId : undefined}
     {...hold}
     onClick={() => { if (!drag.clickSuppressed()) board.clickSlot(side, uid, slot); }}
     onPointerDown={event => { if (uid) hold.onPointerDown(event); if (uid && near) drag.pickUp(event, uid, 'field'); }}
@@ -156,7 +160,9 @@ function FieldSlot({ side, slot }: { side: Side; slot: number }) {
       <i className={styles.landingGlow} />{[0, 1, 2, 3, 4, 5].map(spark => <i key={spark} className={styles.landingSpark} style={{ '--spark': spark } as CSSProperties} />)}
     </span>}
     {displayed && <Fragment key={here}>
-      <GameCard id={displayed} instance={card ?? undefined} abilities={!!card} />
+      <GameCard id={displayed} instance={card ?? undefined} />
+      <CardAbilities abilities={abilities} compact />
+      {abilities.length > 0 && <span id={abilityDescriptionId} hidden>{abilities.map(({ label }) => label).join(t('・'))}</span>}
       {editing && card && card.entered === game.turn && <span className={styles.editFlag}>{t('出たばかり')}</span>}
       {card && !card.exhausted && board.canAttackNow(uid!) && <span className={styles.readyGem} />}
     </Fragment>}

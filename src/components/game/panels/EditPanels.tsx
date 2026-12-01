@@ -14,6 +14,7 @@ import { EDITOR_PATH } from '@/lib/game/sessionStore';
 import type { ZoneKind } from '../BoardPieces';
 import { useBoardContext } from '../board/BoardContext';
 import { GameCard } from '../GameCard';
+import { CardAbilities, useCardAbilities } from '../CardAbilities';
 import { keywordNames } from '../labels';
 import styles from '../BoardEmulator.module.css';
 import { useI18n } from '@/i18n/LocaleProvider';
@@ -57,12 +58,14 @@ export function EditUnitPanel({ uid }: { uid: string }) {
   const { game, edit, setPanel } = useBoardContext();
   const { t, nameOf, fruitName } = useWords();
   const card = game.cards[uid];
+  const abilities = useCardAbilities(card);
   if (!card || card.slot === null) return null;
   const change = (values: Omit<Extract<BoardEdit, { type: 'unit' }>, 'type' | 'uid'>) => edit({ type: 'unit', uid, ...values });
   const toggle = (keyword: Keyword) => change({ keywords: card.keywords.includes(keyword) ? card.keywords.filter(k => k !== keyword) : [...card.keywords, keyword] });
   return <>
     <h2>{nameOf(card.cardId)}</h2>
-    <div className={styles.editCard}><GameCard id={card.cardId} instance={card} abilities sizes="200px" /></div>
+    <div className={styles.editCard}><GameCard id={card.cardId} instance={card} sizes="200px" /></div>
+    <CardAbilities abilities={abilities} />
     <p className={styles.editNow}>{t('攻撃 {attack} / 残りHP {hp}', { attack: attackOf(card, gameCatalog), hp: hpOf(card, gameCatalog) })}</p>
     <Stepper label={t('攻撃の変化')} value={card.attackBonus} onChange={attack => change({ attack })} />
     <Stepper label={t('HPの変化')} value={card.hpBonus} onChange={hp => change({ hp })} />
