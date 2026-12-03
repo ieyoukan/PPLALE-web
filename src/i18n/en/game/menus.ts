@@ -186,6 +186,8 @@ export const menus: Record<string, string> = {
   '使えるフルーツ': 'Fruits allowed',
   '使用デッキ': 'Deck used',
   '保存したデッキ・新しく作る': 'Saved decks, or make a new one',
+  '名前・フルーツ': 'Name or fruit',
+  'デッキを探す': 'Search decks',
   '保存した盤面': 'Saved boards',
   '先攻': 'First',
   '後攻': 'Second',

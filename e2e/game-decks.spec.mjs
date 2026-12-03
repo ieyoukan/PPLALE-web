@@ -78,6 +78,45 @@ test('the deck editor allows two copies of each fruit variant', async ({ page })
   await expect(page.locator('[data-drop=deck]').getByRole('button', { name: 'うゆちをぬく', exact: true })).toHaveCount(4);
 });
 
+test('saved decks can be searched and filtered by the fruit they contain', async ({ page }) => {
+  await page.addInitScript(() => {
+    const decks = [
+      { id: 'mixed', name: 'よくばりデッキ', yojo: ['y_0', 'y_31', 'y_65'], sweet: ['s_39'] },
+      { id: 'orange', name: 'ソーダのデッキ', yojo: [], sweet: ['s_39'] },
+      { id: 'strawberry', name: 'オレンジ気分', yojo: ['y_0'], sweet: [] },
+    ];
+    localStorage.setItem('localDecks', JSON.stringify(decks.map(({ id }) => ({ id }))));
+    for (const deck of decks) {
+      localStorage.setItem(`deck_${deck.id}_name`, deck.name);
+      localStorage.setItem(`deck_${deck.id}_yojo`, JSON.stringify(deck.yojo.map(id => ({ id }))));
+      localStorage.setItem(`deck_${deck.id}_sweet`, JSON.stringify(deck.sweet));
+    }
+  });
+  await page.goto(`${base}/game/decks/`);
+  const list = page.getByRole('region', { name: 'マイデッキ' });
+  const group = list.getByRole('group', { name: 'フルーツで絞る' });
+  const search = list.getByRole('searchbox', { name: 'デッキを探す' });
+  const deck = name => list.getByRole('button', { name, exact: true });
+  const fruit = name => group.getByRole('button', { name, exact: true });
+
+  await search.fill('オレンジ');
+  await expect(deck('よくばりデッキ')).toBeVisible();
+  await expect(deck('ソーダのデッキ')).toBeVisible();
+  await expect(deck('オレンジ気分')).toHaveCount(0);
+  for (const name of ['いちご', 'ぶどう', 'めろん', 'おれんじ']) {
+    await fruit(name).click();
+    await expect(fruit(name)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(deck('よくばりデッキ')).toBeVisible();
+  await expect(deck('ソーダのデッキ')).toHaveCount(0);
+
+  await search.fill('ソーダ');
+  await expect(list.getByRole('status')).toHaveText('条件に合うデッキがありません');
+  await expect(list.getByRole('button', { name: 'あたらしく作る' })).toBeVisible();
+  for (const name of ['いちご', 'ぶどう', 'めろん']) await fruit(name).click();
+  await expect(deck('ソーダのデッキ')).toBeVisible();
+});
+
 test('a deck made from the seat becomes the seat\'s deck', async ({ page }) => {
   await page.goto(`${base}/game/`);
   await page.waitForURL(/\/game\/room\/\d{6}\/$/, { timeout: 30000 });

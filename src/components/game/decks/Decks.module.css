@@ -24,9 +24,25 @@
 
 /* ── ① 一覧 ── */
 .list { display: grid; gap: 14px; color: var(--brand-cocoa-deep); }
-.listHead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.listHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .listHead h3 { margin: 0; font-size: 18px; color: var(--brand-cocoa); }
 .listHead small { color: var(--brand-cocoa-soft); font-size: 14px; }
+.deckFilters { display: flex; flex: 0 1 320px; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.search.deckSearch { flex: 1 1 140px; min-width: 0; margin-left: 0; }
+.search.deckSearch input { width: 100%; min-height: 38px; border-radius: var(--brand-control-radius); }
+.deckSearch input::placeholder { color: var(--brand-cocoa-soft); opacity: 1; }
+.fruitToggles { display: flex; flex-wrap: wrap; gap: 4px; }
+.fruitToggles button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--brand-pink-edge); border-radius: var(--brand-control-radius); background: var(--brand-paper); color: var(--brand-cocoa-deep); cursor: pointer; }
+.fruitToggles button:hover, .fruitToggles button[aria-pressed=true] { background: var(--brand-blush); }
+.fruitToggles button[aria-pressed=true] { border: 2px solid var(--brand-cocoa); }
+.fruitToggles img { display: block; object-fit: contain; }
+/* The game stage scales down and rotates on phones. Keep the actual hit area tappable. */
+@media (max-height: 450px), (max-width: 450px) {
+  .deckFilters { flex-basis: 378px; }
+  .search.deckSearch input { min-height: 48px; }
+  .fruitToggles button { width: 48px; height: 48px; }
+  .fruitToggles img { width: 28px; height: 28px; }
+}
 .guestNote { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; color: var(--brand-cocoa-soft); font-size: 13px; }
 .guestNote button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--brand-control-edge); border-radius: var(--brand-control-radius); background: var(--brand-paper); color: var(--brand-cocoa-deep); font-weight: 700; cursor: pointer; }
 .deckItem { position: relative; display: grid; }
