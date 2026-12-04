@@ -5,8 +5,7 @@ import type { Catalog } from '@pplale/game-core';
 import type { HistoryRepository } from './repository.ts';
 
 /** Keep card art by content hash too: later replacements/deletions must not change old replays. */
-export async function archiveCatalog(catalog: Catalog, history: HistoryRepository): Promise<Catalog> {
-    const directory = process.env.CARD_IMAGE_DIR ?? new URL('../../../../public/', import.meta.url).pathname;
+export async function archiveCatalog(catalog: Catalog, history: HistoryRepository, directory = process.env.CARD_IMAGE_DIR ?? new URL('../../../../public/', import.meta.url).pathname): Promise<Catalog> {
     const root = resolve(directory), present = new Set(await history.assetIds());
     const saved = structuredClone(catalog);
     for (const definition of Object.values(saved)) {

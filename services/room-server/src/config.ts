@@ -1,9 +1,10 @@
 // 環境変数から設定を読む。各項目の意味はHelmチャートのvalues.yamlを参照。
 import { randomBytes } from 'node:crypto';
 
-const number = (name: string, fallback: number, min = 0) => {
-    const value = Number(process.env[name]);
-    return process.env[name] !== undefined && Number.isFinite(value) && value >= min ? value : fallback;
+type Env = Record<string, string | undefined>;
+const reader = (env: Env) => (name: string, fallback: number, min = 0) => {
+    const value = Number(env[name]);
+    return env[name] !== undefined && Number.isFinite(value) && value >= min ? value : fallback;
 };
 
 export interface Config {
@@ -34,13 +35,15 @@ export interface Config {
     version: string;
 }
 
-export function loadConfig(): Config {
+/** `env` はテストで差し替える。 */
+export function loadConfig(env: Env = process.env): Config {
+    const number = reader(env);
     return {
         port: number('PORT', 8080, 1),
-        redisUrl: process.env.REDIS_URL || null,
-        pod: `${process.env.HOSTNAME ?? 'room-server'}-${randomBytes(3).toString('hex')}`,
-        origins: (process.env.ALLOWED_ORIGINS ?? '*').split(',').map(origin => origin.trim()).filter(Boolean),
-        trustProxy: process.env.TRUST_PROXY !== 'false',
+        redisUrl: env.REDIS_URL || null,
+        pod: `${env.HOSTNAME ?? 'room-server'}-${randomBytes(3).toString('hex')}`,
+        origins: (env.ALLOWED_ORIGINS ?? '*').split(',').map(origin => origin.trim()).filter(Boolean),
+        trustProxy: env.TRUST_PROXY !== 'false',
         requestsPerHour: number('REQUESTS_PER_HOUR', 120, 1),
         roomsPerHour: number('ROOMS_PER_HOUR', 30, 1),
         lobbyGraceMinutes: number('LOBBY_GRACE_MINUTES', 10, 0.0001),
@@ -48,6 +51,6 @@ export function loadConfig(): Config {
         maxRooms: number('MAX_ROOMS', 500, 1),
         idleHours: number('ROOM_IDLE_HOURS', 12, 0.00001),
         beatSeconds: number('BEAT_SECONDS', 15, 0.01),
-        version: process.env.APP_VERSION ?? 'dev',
+        version: env.APP_VERSION ?? 'dev',
     };
 }

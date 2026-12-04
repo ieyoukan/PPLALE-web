@@ -40,7 +40,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "pnpm run build && node --test tests/*.test.mjs",
+    "test": "pnpm run build && node --enable-source-maps --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tests/rule-reporter.mjs --test-reporter-destination=stderr tests/*.test.mjs",
     "arena": "pnpm run build && node scripts/arena.mjs",
     "train": "pnpm run build && node scripts/train.mjs",
     "deck": "pnpm run build && node scripts/deck-search.mjs",

@@ -132,8 +132,8 @@ export function pusher(store: PushStore, keys: VapidKeys | null, send: Send = se
 }
 export type Pusher = ReturnType<typeof pusher>;
 
-export function vapidKeys(): VapidKeys | null {
-    const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
+export function vapidKeys(env: Record<string, string | undefined> = process.env): VapidKeys | null {
+    const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = env;
     if (!publicKey || !privateKey) return null;
     return { publicKey, privateKey, subject: subject || 'https://pplale.vercel.app' };
 }

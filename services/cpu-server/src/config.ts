@@ -2,9 +2,10 @@
 import os from 'node:os';
 import path from 'node:path';
 
-const number = (name: string, fallback: number, min = 0) => {
-    const value = Number(process.env[name]);
-    return process.env[name] !== undefined && Number.isFinite(value) && value >= min ? value : fallback;
+type Env = Record<string, string | undefined>;
+const reader = (env: Env) => (name: string, fallback: number, min = 0) => {
+    const value = Number(env[name]);
+    return env[name] !== undefined && Number.isFinite(value) && value >= min ? value : fallback;
 };
 
 export interface Config {
@@ -38,15 +39,17 @@ export interface Config {
     version: string;
 }
 
-export function loadConfig(): Config {
+/** `env` はテストで差し替える。 */
+export function loadConfig(env: Env = process.env): Config {
+    const number = reader(env);
     return {
         port: number('PORT', 8080, 1),
-        dataDir: path.resolve(process.env.DATA_DIR ?? 'data'),
-        origins: (process.env.ALLOWED_ORIGINS ?? '*').split(',').map(origin => origin.trim()).filter(Boolean),
-        trustProxy: process.env.TRUST_PROXY !== 'false',
+        dataDir: path.resolve(env.DATA_DIR ?? 'data'),
+        origins: (env.ALLOWED_ORIGINS ?? '*').split(',').map(origin => origin.trim()).filter(Boolean),
+        trustProxy: env.TRUST_PROXY !== 'false',
         reportsPerHour: number('REPORTS_PER_HOUR', 30, 1),
         training: {
-            enabled: process.env.TRAINING !== 'off',
+            enabled: env.TRAINING !== 'off',
             intervalMinutes: number('TRAIN_INTERVAL_MINUTES', 60, 1),
             minNewReports: number('TRAIN_MIN_NEW_REPORTS', 20, 1),
             threads: number('TRAIN_THREADS', Math.max(1, os.availableParallelism() - 1), 1),
@@ -55,6 +58,6 @@ export function loadConfig(): Config {
             gateBetter: Math.min(0.9, Math.max(0.51, number('GATE_BETTER', 0.55))),
             gateMaxMatches: number('GATE_MAX_MATCHES', 600, 2),
         },
-        version: process.env.APP_VERSION ?? 'dev',
+        version: env.APP_VERSION ?? 'dev',
     };
 }

@@ -38,6 +38,8 @@
     "pretest:deck-images": "pnpm run cards:generate",
     "test:deck-images": "node --test tests/ogDeckImage.test.mjs tests/deckImageLayout.test.mjs",
     "cards:check": "node scripts/check-cards.mjs",
+    "cards:tests": "node scripts/card-test-report.mjs",
+    "test:coverage": "node scripts/test-coverage.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "fonts:generate": "node scripts/generate-site-fonts.mjs",

@@ -16,6 +16,16 @@ jobs:
         ports:
           - 6379:6379
         options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      # ルームサーバーの対戦記録（PostgreSQL）のテスト用。各テストが中に専用のデータベースを作って消す。
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pplale_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
 
     steps:
       - uses: actions/checkout@v7
@@ -45,14 +55,8 @@ jobs:
       - name: Check profile loading order
         run: node --test tests/social-profile-loading.test.mjs
 
-      - name: Check game opening and draw flow
-        run: pnpm run test:game
-
       - name: Check lethal puzzle boards, sessions and previews
         run: node --test tests/lethal-puzzles.test.mjs tests/puzzle-previews.test.mjs
-
-      - name: Test the CPU server
-        run: pnpm run test:cpu-server
 
       - name: Test browser play timing and private journal
         run: pnpm run test:play-performance
@@ -60,10 +64,21 @@ jobs:
       - name: Test the room server
         run: pnpm run test:room-server
 
-      - name: Test the room server on Redis
-        run: pnpm run test:room-server
+      # ゲームエンジン・CPUサーバー・ルームサーバー（Redisと対戦記録のPostgreSQLつき）を網羅率つきで。
+      # 表とカードごとの状況はジョブの概要に出る。テストの失敗か、網羅率が下限を下回ると止まる。
+      - name: Test the game engine and servers with coverage
+        run: pnpm run test:coverage
         env:
           REDIS_URL: redis://localhost:6379
+          TEST_HISTORY_DATABASE_URL: postgres://postgres:postgres@localhost:5432/pplale_test
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
 
       - name: Run project checks
         run: mise run check

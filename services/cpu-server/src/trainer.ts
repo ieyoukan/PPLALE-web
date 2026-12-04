@@ -5,12 +5,15 @@ import { fileURLToPath } from 'node:url';
 import type { Config } from './config.ts';
 import type { Store } from './store.ts';
 
-export function startTrainer({ config, store, onFinished }: { config: Config; store: Store; onFinished: () => void }) {
+/** 学習の別プロセスを起動する。テストでは差し替える。 */
+const runJob = (): ChildProcess => spawn(process.execPath, [fileURLToPath(new URL('./train-job.ts', import.meta.url))], { stdio: 'inherit' });
+
+export function startTrainer({ config, store, onFinished, start = runJob }: { config: Config; store: Pick<Store, 'reportCount' | 'training'>; onFinished: () => void; start?: () => ChildProcess }) {
     let job: ChildProcess | null = null;
     const check = () => {
         if (job || store.reportCount() - store.training().trainedReports < config.training.minNewReports) return;
         console.log('training: started');
-        job = spawn(process.execPath, [fileURLToPath(new URL('./train-job.ts', import.meta.url))], { stdio: 'inherit' });
+        job = start();
         job.on('exit', code => {
             job = null;
             console.log(`training: finished${code ? ` with code ${code}` : ''}`);
