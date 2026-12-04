@@ -179,3 +179,30 @@ test('editor: normalized turn numbers preserve Alice usage and next-turn strawbe
   assert.match(runError(s, { type: 'play', actor: 1, uid: grape }), /イチゴ狩り/);
   s = draws(end(s)); assert.ok(legalMoves(s, 0, catalog).some(m => m.command.type === 'exSkill' && m.command.skill === 'alice'));
 });
+
+// ユーザー裁定（2026-12-04）: きなこもち・双葉むうは、候補から自分で選んで手札に加える（ランダムではない）。
+for (const [id, wanted, other, outside] of [['y_113', 's_3', 's_6', 's_19'], ['y_119', 's_10', 's_9', 's_19']]) test(`${id}: the player chooses which eligible sweet to take; the others stay in the deck`, () => {
+  let s = arena({ me: { hand: [id], sweet: [other, outside, wanted] } });
+  const [kept, ignored, chosen] = s.players[0].sweet;
+  s = playFirst(s, id);
+  // きなこもちは「ねこちゃんいちごソーダ」も「猫カフェオレ」も、双葉むうは2種類のフロートを候補に出す。名前の当たらないお菓子は出さない。
+  assert.deepEqual([...optionIds(s)].sort(), [kept, chosen].sort());
+  s = choose(s, chosen);
+  assert.ok(hand(s).includes(chosen));
+  assert.equal(costOf(s, chosen, catalog, 0), 0);
+  assert.ok(s.players[0].sweet.includes(kept) && s.players[0].sweet.includes(ignored));
+});
+for (const id of ['y_113', 'y_119']) test(`${id}: with no eligible sweet in the deck nothing is taken`, () => {
+  const s = playFirst(arena({ me: { hand: [id], sweet: ['s_19'] } }), id);
+  assert.equal(s.pending, null);
+  assert.deepEqual(idsOf(s, hand(s)), []);
+});
+test('y_149 Kuu: an unrevealed Kuu is not discounted, and its cost never goes below 0', () => {
+  let s = arena({ me: { hand: ['y_149', 's_42', 's_42'], pp: 12 } }); const uid = hand(s)[0];
+  s = playFirst(s, 's_42');
+  assert.equal(costOf(s, uid, catalog, 0), 8, 'not revealed yet');
+  s = run(s, { type: 'reveal', actor: 0, uid });
+  s.cards[uid].costDelta = -8;
+  s = playFirst(s, 's_42');
+  assert.equal(costOf(s, uid, catalog, 0), 0);
+});

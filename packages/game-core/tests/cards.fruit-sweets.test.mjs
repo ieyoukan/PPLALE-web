@@ -102,3 +102,37 @@ test('selected dodge blocks only that target and preserves bonus draw; multi-tar
   let s = arena({ me: { hand: ['s_6'] }, foe: { field: ['y_49'] } }); s.players[0].played.push('s_7'); s.players[1].exSkills = { dice: { uses: 1 } }; const uid = field(s, 1)[0]; s = choose(playFirst(s, 's_6'), uid); s = choose(s, '6'); assert.equal(s.cards[uid].damage, 0); s = draws(s); assert.equal(hand(s).length, 1);
   s = arena({ me: { hand: ['y_26'] }, foe: { field: ['y_49', 'y_49'] } }); s.players[1].exSkills = { dice: { uses: 2 } }; const [a, b] = field(s, 1); s = choose(playFirst(s, 'y_26'), 'two'); s = choose(s, a); s = choose(s, '6'); s = choose(s, b); s = choose(s, '1'); assert.equal(s.cards[a].damage, 0); assert.equal(s.cards[b].damage, 4); assert.equal(s.players[1].exSkills.dice.uses, 0);
 });
+
+// ユーザー裁定（2026-12-04）: チャイは相手の場に選べる幼女がいないとプレイできない。X=3以上はかくれんぼを無視して数える。
+test('s_28〜s_31 チャイ: cannot be played without an enemy unit it may choose; from the third kind hiding units count', () => {
+  const blocked = (s, id) => failure(s, { type: 'play', actor: 0, uid: hand(s).find(uid => s.cards[uid].cardId === id) });
+  // 相手の場が空: X=4でお菓子を奪うだけ、という使い方もできない。
+  let s = arena({ me: { hand: ['s_31'] } }); s.players[0].played.push('s_28', 's_29', 's_30');
+  assert.ok(blocked(s, 's_31'));
+  // かくれんぼの幼女だけ: 1・2種類目は選べないのでプレイできず、3種類目からはプレイできる。
+  for (const [id, before, playable] of [['s_28', [], false], ['s_29', ['s_28'], false], ['s_30', ['s_28', 's_29'], true]]) {
+    s = arena({ me: { hand: [id] }, foe: { field: ['y_62'] } }); s.players[0].played.push(...before);
+    s.cards[field(s, 1)[0]].hiding = true;
+    assert.equal(!blocked(s, id), playable, `${id} after ${before.length} kinds`);
+  }
+});
+
+// ユーザー裁定（2026-12-04）: ソーダの追加1コストの検索は、タイプを付けた後なので、デッキのどの幼女でも選べる。
+for (const [id, fruit] of [['s_39', 'melon'], ['s_40', 'grape']]) test(`${id}: the extra-cost search offers every 幼女 in the deck, since all of them now have the ${fruit} type`, () => {
+  let s = arena({ me: { hand: [id], yojo: ['y_9', 'y_88', 'y_37'], pp: 10 } });
+  const deck = s.players[0].yojo.slice(0, 3);
+  s = choose(playFirst(s, id), 'yes');
+  assert.equal(s.players[0].pp, 10 - catalog[id].cost - 1);
+  for (const uid of deck) assert.ok(optionIds(s).includes(uid), `${s.cards[uid].cardId} can be chosen`);
+  s = choose(s, deck[0]);
+  assert.ok(hand(s).includes(deck[0]));
+});
+for (const id of ['s_39', 's_40']) test(`${id}: declining the extra cost keeps the PP, and with no PP left it is not asked`, () => {
+  let s = arena({ me: { hand: [id], pp: 5 } });
+  s = choose(playFirst(s, id), 'no');
+  assert.equal(s.players[0].pp, 5 - catalog[id].cost);
+  assert.equal(s.pending, null);
+  s = playFirst(arena({ me: { hand: [id], pp: catalog[id].cost } }), id);
+  assert.equal(s.pending, null);
+  assert.equal(s.players[0].pp, 0);
+});

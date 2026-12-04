@@ -137,7 +137,8 @@ export function loadTests() {
         tests.push({
           file: rel,
           line: text.slice(0, match.index).split('\n').length + (match[0].startsWith('\n') ? 1 : 0),
-          title: match[2],
+          // `${id}: …` のように for で回すテストは、その行の for に並べたIDを名前に含める。
+          title: match[2].includes('${') ? `${match[2]} [${(text.slice(text.lastIndexOf('\n', match.index) + 1, match.index + 1).match(CARD_ID) ?? []).join(' ')}]` : match[2],
           ids: new Set(body.match(CARD_ID) ?? []),
         });
       });
@@ -148,7 +149,18 @@ export function loadTests() {
 
 /** テスト名でそのカードを名指ししているか（IDか、フルーツ違いでない名前）。 */
 export function namesCard(title, card) {
-  if (hasId(title, card.id)) return true;
+  if (hasId(title, card.id) || inRange(title, card.id)) return true;
   // IDで名指ししているテストは、同じ名前の別のカードのことではない。
   return !(title.match(CARD_ID) ?? []).length && mentions(title, card);
+}
+
+/** 「s_0〜s_5」「s_28-s_31」のような範囲の名指し。 */
+function inRange(title, id) {
+  const [, kind, number] = id.match(/^([ysp])_(\d+)$/) ?? [];
+  if (!kind) return false;
+  // eslint-disable-next-line security/detect-non-literal-regexp -- kind は y・s・p のどれか
+  for (const [, from, to] of title.matchAll(new RegExp(`\\b${kind}_(\\d+)\\s*[〜~～-]\\s*${kind}_(\\d+)\\b`, 'g'))) {
+    if (Number(number) >= Number(from) && Number(number) <= Number(to)) return true;
+  }
+  return false;
 }

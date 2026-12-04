@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arena, choose, draws, failure, field, hand, idsOf, optionIds, play, playFirst, run, stats } from './helpers.mjs';
+import { canAttack } from '../dist/index.js';
+import { arena, catalog, choose, draws, failure, field, hand, idsOf, optionIds, play, playFirst, run, stats } from './helpers.mjs';
 
 test('s_0〜s_5 動物さんソーダ: X counts distinct sodas played including this one', () => {
   const cases = [
@@ -294,4 +295,28 @@ test('s_10 メロンソーダフロート: once コーラフロート was played
   s = playFirst(s, 's_10');
   assert.equal(s.pending, null);
   assert.deepEqual(idsOf(s, hand(s)), []);
+});
+
+test('s_22 ぜいたくプリンアラモード: steals 7 — the opponent loses 7 and the player gains 7', () => {
+  let s = arena({ me: { hand: ['s_22'], points: 3 }, foe: { points: 10 } });
+  s = play(s, hand(s)[0]);
+  assert.equal(s.players[1].points, 3);
+  assert.equal(s.players[0].points, 10);
+});
+
+test('token_pudding ギガプリン: cannot act, makes the opponent attack it first, and draws targeted effects', () => {
+  let s = arena({ me: { hand: ['s_21'] }, foe: { field: ['y_17'] } });
+  s = play(s, hand(s)[0]);
+  const pudding = field(s)[0];
+  assert.equal(canAttack(s, 0, pudding, 'leader', catalog), false, '行動不能');
+  assert.equal(canAttack(s, 0, pudding, field(s, 1)[0], catalog), false, '行動不能');
+  // 相手から見ると: 防衛でお菓子は攻撃できず、挑発で対象を選ぶ効果はギガプリンにしか向けられない。
+  s = arena({ me: { field: ['y_17', 'y_9'], hand: ['y_9'] }, foe: { field: ['token_pudding', 'y_9'] } });
+  const [attacker] = field(s), [giga, other] = field(s, 1);
+  s.cards[attacker].entered = -1;
+  assert.equal(canAttack(s, 0, attacker, 'leader', catalog), false);
+  assert.equal(canAttack(s, 0, attacker, giga, catalog), true);
+  assert.equal(canAttack(s, 0, attacker, other, catalog), false);
+  s = playFirst(s, 'y_9');
+  assert.deepEqual(optionIds(s), [giga]);
 });

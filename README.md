@@ -1,5 +1,17 @@
 # VRChatカードゲーム「ぷぷりえーる」のデッキ構築・ゲームプレイができるwebアプリ
-https://pplale.vercel.app/
+
+[![Play](https://img.shields.io/badge/▶_play-pplale.vercel.app-f7a8b8?style=flat-square)](https://pplale.vercel.app/)
+[![CI](https://img.shields.io/github/actions/workflow/status/ieyoukan/PPLALE-web/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/ieyoukan/PPLALE-web/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-DD2C00?style=flat-square&logo=firebase&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-FF4438?style=flat-square&logo=redis&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+
 <img width="1448" height="855" alt="image" src="https://github.com/user-attachments/assets/4e7128e5-89a4-41aa-869d-c545a0651dcb" />
 <img width="1548" height="932" alt="image" src="https://github.com/user-attachments/assets/5ae56c03-4e68-4af7-ba82-518b0fc9dd74" />
 
@@ -85,6 +97,16 @@ OGP用カードPNG（`public/og-cards/{yojo,sweet,playable}/`）と一覧用WebP
 生成物は内容ハッシュ付きで `.next/cache/pplale-assets/` に保存し、`public/` へハードリンクする。`.next/cache` は `next build` でもVercel・CI・Dockerのビルドキャッシュでも保持されるため、クリーンなチェックアウトでも変更のないカードは再生成しない。
 `caption.png` と `profile-bg.jpg` は引き続き同梱する。
 クリーンな環境でもテスト用ヘルパーの型を解決できるよう、本番ビルドとルームサーバーテストの前にgame-coreも自動でビルドする。
+
+## テスト
+
+```bash
+pnpm run test:game        # カード・ルールのテスト。失敗するとカードの効果文・実装・裁定を並べる
+pnpm run test:coverage    # エンジン・サーバーのテストを網羅率つきで（coverage/summary.md）
+pnpm run cards:tests とここ  # カードごとの実装・テスト・裁定（名前かIDを省くと全カードの一覧）
+```
+
+詳しくは [カード効果の実装状況](docs/card-effect-rules.md) の「テストでの確かめ方」。
 
 ## 環境変数について 
 firebaseを使うためには必要です。
