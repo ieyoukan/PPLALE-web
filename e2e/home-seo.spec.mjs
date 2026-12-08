@@ -41,14 +41,50 @@ test('hydrates the home page and draws cards without hydration errors', async ({
   expect(errors.filter(error => /hydration|didn't match|does not match/i.test(error))).toEqual([]);
 });
 
-test('sitemap includes the home and public play entry with canonical trailing slashes', async ({ request }) => {
+test('sitemap includes the public pages and links the video to its watch page', async ({ request }) => {
   const response = await request.get('/sitemap.xml');
   expect(response.ok()).toBe(true);
   const xml = await response.text();
   for (const path of ['', 'about/', 'game/', 'build/', 'deck/2pick/', 'community/']) {
     expect(xml).toContain(`<loc>https://pplale.vercel.app/${path}</loc>`);
   }
+  expect(xml).toContain('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"');
+  const videoEntries = xml.split('<url>').filter(entry => entry.includes('<video:video>'));
+  expect(videoEntries).toHaveLength(1);
+  expect(videoEntries[0]).toContain('<loc>https://pplale.vercel.app/intro-movie/</loc>');
+  expect(videoEntries[0]).toContain('<video:content_loc>https://pplale.vercel.app/videos/pplale-intro-v1.h264.mp4</video:content_loc>');
   expect(xml).not.toContain('<lastmod>');
+});
+
+test.describe('watch page without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('renders video controls and links back to the homepage', async ({ page, request }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: '紹介ムービーの再生ページへ' }).click();
+    await expect(page).toHaveURL(/\/intro-movie\/$/);
+    const title = 'ぷぷりえーる 紹介ムービー';
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pplale.vercel.app/intro-movie/');
+    const video = page.locator('video');
+    await expect(video).toHaveCount(1);
+    await expect(video).toBeInViewport();
+    await expect(video).toHaveJSProperty('controls', true);
+    await expect(video).toHaveJSProperty('autoplay', false);
+    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(schema).toMatchObject({ '@type': 'VideoObject', name: title, duration: 'PT59S', uploadDate: '2026-11-05T02:44:08+09:00' });
+    expect(schema.thumbnailUrl).toBe(`https://pplale.vercel.app${await video.getAttribute('poster')}`);
+    const sources = await video.locator('source').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
+    expect(sources.map(src => `https://pplale.vercel.app${src}`)).toContain(schema.contentUrl);
+    const media = await request.get(new URL(schema.contentUrl).pathname, { headers: { Range: 'bytes=0-31' } });
+    expect(media.status()).toBe(206);
+    expect(media.headers()['content-type']).toBe('video/mp4');
+    const thumbnail = await request.head(new URL(schema.thumbnailUrl).pathname);
+    expect(thumbnail.ok()).toBe(true);
+    expect(thumbnail.headers()['content-type']).toBe('image/webp');
+    await page.getByRole('link', { name: 'トップページへ' }).click();
+    await expect(page).toHaveURL('/');
+  });
 });
 
 for (const width of [320, 390, 1280]) {

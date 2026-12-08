@@ -3,15 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './IntroMovie.module.css';
 import { useI18n } from '@/i18n/LocaleProvider';
+import { introVideo } from '@/lib/introVideo';
 
 // 紹介ムービー。近づいたら読み込み、見えている間だけ無音で再生する（ブラウザは無音でないと自動再生しない）。
-// AV1に対応する端末は軽いAV1を、それ以外はH.264を選ぶ。ファイルを差し替えるときは名前の版を上げる（1年キャッシュ）。
-const SOURCES = [
-  { src: '/videos/pplale-intro-v1.av1.mp4', type: 'video/mp4; codecs="av01.0.05M.08, mp4a.40.2"' },
-  { src: '/videos/pplale-intro-v1.h264.mp4', type: 'video/mp4; codecs="avc1.640028, mp4a.40.2"' },
-];
-const POSTER = '/images/home/movie-poster.webp';
-
 export default function IntroMovie() {
   const { t } = useI18n();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -82,7 +76,7 @@ export default function IntroMovie() {
       <video
         ref={videoRef}
         className={styles.video}
-        poster={near ? POSTER : undefined}
+        poster={near ? introVideo.poster : undefined}
         muted={muted}
         loop
         playsInline
@@ -90,7 +84,7 @@ export default function IntroMovie() {
         controls={reducedMotion}
         aria-label={t('紹介ムービー')}
       >
-        {near && SOURCES.map(source => <source key={source.src} src={source.src} type={source.type} />)}
+        {near && introVideo.sources.map(source => <source key={source.src} src={source.src} type={source.type} />)}
       </video>
       {!reducedMotion && (
         <>

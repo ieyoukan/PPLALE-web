@@ -29,6 +29,25 @@
   line-height: 1.6;
 }
 
+.movieLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 6px 12px;
+  border-radius: var(--brand-control-radius);
+  background: var(--brand-paper);
+  color: var(--brand-cocoa-deep);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.movieLink:hover { background: var(--brand-blush); }
+
 @media (max-width: 480px) {
   .headingWrap { margin-bottom: 32px; }
   .title { font-size: 24px; }

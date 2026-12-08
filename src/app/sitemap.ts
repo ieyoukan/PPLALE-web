@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { site } from '@/lib/site'
+import { introVideo } from '@/lib/introVideo'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = site.url
@@ -9,6 +10,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/`,
       changeFrequency: 'weekly',
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}${introVideo.path}`,
+      videos: [{
+        title: introVideo.title,
+        description: introVideo.description,
+        thumbnail_loc: `${baseUrl}${introVideo.poster}`,
+        content_loc: `${baseUrl}${introVideo.contentPath}`,
+        duration: introVideo.durationSeconds,
+        publication_date: introVideo.uploadDate,
+      }],
     },
     {
       url: `${baseUrl}/game/`,
