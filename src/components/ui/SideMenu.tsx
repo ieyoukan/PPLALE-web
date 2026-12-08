@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useId } from 'react';
-import { useSettings } from '@/app/(app)/SettingsProvider';
+import { useSettings } from '@/app/(deck-tools)/SettingsProvider';
 import { useDarkMode } from '@/components/site/DarkModeProvider';
 import { usePathname } from 'next/navigation';
 import { css } from 'styled-system/css';

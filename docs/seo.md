@@ -22,9 +22,9 @@
 
 - 絵の本（あらすじ・ルール・FAQの画像）と、`docs/game-rules.md` から作るルール・裁定集の全文を、同じページに上下に並べる。全文はサーバーで描画し、タブや `hidden` で隠さない。ヘッダーの「本でよむ」「もじでよむ」は `#book`・`#text` へのページ内リンクで、旧タブのURL `#text` もそのまま使える。
 - 見出しは h1（ぷぷりえーるとは）→ h2（あらすじとルールの本／ルール・裁定集）→ h3（章）→ h4（節）。h1にアニメーションの初期値（`opacity:0`）を付けない。本のページ画像の `alt` はページ名。
-- タイトル・説明・OGP（`og:url` は `/about/`、`og:type` は `article`）はこのページ専用に `src/app/about/page.tsx` で指定する。ルートのOGPはページの `openGraph` で丸ごと置き換わるため、サイト名・画像も書く。
+- タイトル・説明・OGP（`og:url` は `/about/`、`og:type` は `article`）はこのページ専用に `src/app/(site)/about/page.tsx` で指定する。ルートのOGPはページの `openGraph` で丸ごと置き換わるため、サイト名・画像も書く。
 - JSON-LDは `BreadcrumbList`（ホーム → ぷぷりえーるとは）と `AboutPage`（`about` に `Game`）。FAQの `FAQPage` は2026-11-07に外した：ルール本文と同じ内容が、HTMLとNext.jsの描画データ（RSC）に二重に入って約80KB重くなり、スマホのLCPを遅らせていた。GoogleはFAQのリッチリザルトを政府・医療などの権威あるサイトに限っていて（2023年8月〜）検索結果の表示には効かず、AIエージェントにはHTMLのルール本文と `/rules.md` がある。
-- AIエージェント向けに、ルール・裁定集の本文をMarkdownで返す `/rules.md`（`src/app/rules.md/route.ts`）と、サイトの案内 `/llms.txt`（`src/app/llms.txt/route.ts`）を出す。`/about/` の `<link rel="alternate" type="text/markdown">` から `/rules.md` を案内する。llms.txtは提案段階の形式で、Googleの検索順位には使われない。
+- AIエージェント向けに、ルール・裁定集の本文をMarkdownで返す `/rules.md`（`src/app/(site)/rules.md/route.ts`）と、サイトの案内 `/llms.txt`（`src/app/(site)/llms.txt/route.ts`）を出す。`/about/` の `<link rel="alternate" type="text/markdown">` から `/rules.md` を案内する。llms.txtは提案段階の形式で、Googleの検索順位には使われない。
 
 ## 公開後に行うこと
 

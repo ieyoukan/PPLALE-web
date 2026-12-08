@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n/LocaleProvider';
 import { css } from 'styled-system/css';
 import { SiteHeader } from '@/components/site/SiteHeader';
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+export default function DeckToolsShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
   const is2Pick = pathname === '/deck/2pick';
