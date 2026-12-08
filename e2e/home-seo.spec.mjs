@@ -63,8 +63,7 @@ test.describe('play links without JavaScript', () => {
     await page.goto('/');
     const menu = page.getByRole('navigation', { name: 'メニュー', exact: true });
     await expect(menu.getByRole('link', { name: 'ブラウザでプレイ' })).toHaveAttribute('href', '/game/');
-    await expect(menu.getByRole('link', { name: 'コミュニティ' })).toHaveAttribute('href', '/community/');
-    await page.getByRole('region', { name: 'ゲームについて' }).getByRole('link', { name: 'VRChatでプレイ' }).click();
+    await menu.getByRole('link', { name: 'VRChatでプレイ' }).click();
     await expect(page).toHaveURL('/community/#vrchat');
     const guide = page.getByRole('region', { name: 'VRChatでプレイ' });
     await expect(guide.getByRole('heading', { level: 2, name: 'VRChatでプレイ' })).toBeInViewport();

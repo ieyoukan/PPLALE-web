@@ -11,7 +11,7 @@ import { useI18n } from '@/i18n/LocaleProvider';
 const cardButtons = [
   { title: 'ぷぷりえーるとは', lines: ['ぷぷりえーる', 'とは'], en: ['About', 'PPLALE'], href: '/about', img: '/images/back-card.webp' },
   { title: 'ブラウザでプレイ', lines: ['ブラウザで', 'プレイ'], en: ['Play in', 'browser'], href: '/game', img: '/images/back-card.webp' },
-  { title: 'コミュニティ', lines: ['コミュニティ'], en: ['Community'], href: '/community', img: '/images/back-card.webp' },
+  { title: 'VRChatでプレイ', lines: ['VRChatで', 'プレイ'], en: ['Play in', 'VRChat'], href: '/community/#vrchat', img: '/images/back-card.webp' },
 ];
 
 /** 山札とカードは同じCSSの時間軸で動かす。 */

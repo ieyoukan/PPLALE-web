@@ -241,6 +241,7 @@ export const siteEnglish: Record<string, string> = {
   'ぷぷりえーるとは': 'About PPLALE',
   'ぷぷりえとは': 'About Peuplier',
   'ブラウザでプレイ': 'Play in browser',
+  'VRChatでプレイ': 'Play in VRChat',
   'デッキをつくる': 'Build a deck',
   'ロリっ子喫茶ぷぷりえの公式ホームページ': 'Official website of Café Peuplier',
   'カードを手に向かい合う、ぷぷりえーるの2人のキャラクター': 'Two PPLALE characters facing each other with cards in hand',

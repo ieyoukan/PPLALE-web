@@ -41,7 +41,7 @@ for (const viewport of [
     for (const [name, href, lines] of [
       ['ぷぷりえーるとは', '/about/', ['ぷぷりえーる', 'とは']],
       ['ブラウザでプレイ', '/game/', ['ブラウザで', 'プレイ']],
-      ['コミュニティ', '/community/', ['コミュニティ']],
+      ['VRChatでプレイ', '/community/#vrchat', ['VRChatで', 'プレイ']],
     ]) {
       const entry = menu.getByRole('link', { name, exact: true });
       await expect(entry).toHaveAttribute('href', href);
