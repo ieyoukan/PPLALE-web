@@ -1,7 +1,7 @@
 'use client';
 
 // 入室までの起動画面。ロゴとランダムなカードを表示し、準備が済めば待ち時間を足さずに消す。
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { fruitNames } from '@pplale/game-core';
@@ -11,9 +11,10 @@ import type { RoomRules } from '@pplale/game-core/room';
 import { displayCards } from '@/lib/game/catalog';
 import { RoomThumbnailImage } from './RoomThumbnailImage';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
-import { getCardCatalog } from '@/data/catalog';
+import { browserAppLocale } from '@/i18n/config';
 import { useI18n } from '@/i18n/LocaleProvider';
 import { launchPictureShown, usePreload } from '@/lib/game/preloadGame';
+import { englishCard } from '@/lib/game/skillText';
 import styles from './LaunchScreen.module.css';
 
 interface Shown { id: string; name: string; image: string; kind: 'yojo' | 'sweet'; fruit?: Fruit; effect: string }
@@ -32,20 +33,23 @@ function someCard(): Shown | null {
   return cards.length ? cards[Math.floor(Math.random() * cards.length)] : null;
 }
 
-/** The card's name and effect in English (the Japanese ones when it has no English). */
+/** Use the printed card as well as its name and effect in English. */
 function inEnglish(card: Shown): Shown {
-  const { allYojoCards, allSweetCards } = getCardCatalog('en');
-  const english = [...allYojoCards, ...allSweetCards].find(item => item.id === card.id);
-  return english ? { ...card, name: english.name || card.name, effect: english.effect || card.effect } : card;
+  const english = englishCard(card.id);
+  return english ? { ...card, image: english.imageUrl, name: english.name, effect: english.effect || card.effect } : card;
 }
 
 /** `status`: what is happening, for screen readers. `children`: what to do when it failed. */
 export function LaunchScreen({ status = 'ルームに接続しています', preview, home = false, homeRules = defaultRoomRules, children }: { status?: string; preview?: { rules: RoomRules; plaza?: { name: string } } | null; home?: boolean; homeRules?: RoomRules; children?: ReactNode }) {
   // Chosen in the browser after the first paint, so the page itself can be sent before scripts run.
-  const { t, locale, cardTypeLabel, fruitLabel, nameText } = useI18n();
-  const [picked, setCard] = useState<Shown | null>(null);
-  useEffect(() => { const chosen = someCard(); setCard(chosen); if (!chosen) launchPictureShown(); }, []);
-  const card = picked && locale === 'en' ? inEnglish(picked) : picked;
+  const { t, cardTypeLabel, fruitLabel, nameText } = useI18n();
+  const [card, setCard] = useState<Shown | null>(null);
+  const cardNameId = useId();
+  useEffect(() => {
+    const chosen = someCard();
+    if (chosen) setCard(browserAppLocale() === 'en' ? inEnglish(chosen) : chosen);
+    else launchPictureShown();
+  }, []);
   // The game's pictures and music load while this shows (the room waits for them, at most PRELOAD_WAIT_MS).
   const preload = usePreload(), share = preload.total ? preload.done / preload.total : 0;
   return <section className={styles.launch} aria-busy={!children} aria-label={t('ぷぷりえーる')}>
@@ -57,12 +61,14 @@ export function LaunchScreen({ status = 'ルームに接続しています', pre
     </OrnateFrame>}
     <div className={styles.feature} data-shown={card ? '' : undefined}>
       {/* Chosen after the first paint: fetched at once and first (it is the largest picture of the screen). */}
-      <span className={styles.cardArt}>{card && <Image src={card.image} alt="" fill sizes="240px" loading="eager" fetchPriority="high" onLoad={launchPictureShown} onError={launchPictureShown} />}</span>
+      <span className={styles.cardArt}>{card && <Image src={card.image} alt="" fill sizes="33vmin" loading="eager" fetchPriority="high" onLoad={launchPictureShown} onError={launchPictureShown} />}</span>
       {/* The frame is there from the start (still hidden), so the card's arrival moves nothing. */}
       <OrnateFrame className={styles.cardText}>
-        {card && <><span className={styles.chips}><b>{cardTypeLabel(card.kind)}</b>{card.fruit && <b>{fruitLabel(card.fruit)}</b>}</span>
-          <h2 data-ui-title>{card.name}</h2>
-          <p>{card.effect}</p></>}
+        {card && <section className={styles.cardCopy} aria-labelledby={cardNameId} tabIndex={0}>
+          <span className={styles.chips}><b>{cardTypeLabel(card.kind)}</b>{card.fruit && <b>{fruitLabel(card.fruit)}</b>}</span>
+          <h2 id={cardNameId} data-ui-title>{card.name}</h2>
+          <p>{card.effect}</p>
+        </section>}
       </OrnateFrame>
     </div>
     {children ? <OrnateFrame className={styles.trouble}>{children}</OrnateFrame>

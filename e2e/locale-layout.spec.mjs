@@ -110,3 +110,66 @@ test('puzzle titles and turn-order labels stay within the same layout in English
   }
   expectSameLayout(...layouts);
 });
+
+test('volume labels leave the sliders and track selector in the same columns', async ({ page, baseURL }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedMatch(page, arena());
+  const layouts = [];
+  for (const locale of ['ja', 'en']) {
+    const volume = await openInLanguage(page, baseURL, locale, '/game/play/', { ja: '音量', en: 'Volume' });
+    await expect(page.locator('[data-table]')).toBeVisible({ timeout: 20000 });
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: volume, exact: true }).press('Enter');
+    const dialog = page.getByRole('tabpanel');
+    await expect(dialog.getByRole('slider')).toHaveCount(3);
+    await expect(dialog.getByRole('combobox')).toBeVisible();
+    const rows = dialog.locator('section').filter({ has: page.getByRole('heading', { level: 3 }) });
+    layouts.push(await boxes(rows.locator('input, select'), 4));
+    const overlapping = await rows.evaluateAll(elements => elements.some(row => {
+      const label = row.querySelector('h3');
+      return label.scrollWidth > label.clientWidth + 1 || label.offsetLeft + label.offsetWidth > row.querySelector('input, select').offsetLeft;
+    }));
+    expect(overlapping).toBe(false);
+  }
+  expectSameLayout(...layouts);
+});
+
+test('the launch screen pairs localized card art and copy in the same frame', async ({ page, baseURL }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => { Math.random = () => 0; });
+  // Keep the launch screen open while checking both locales.
+  await page.route('**/rooms', () => {});
+  const layouts = [];
+  for (const locale of ['ja', 'en']) {
+    const name = await openInLanguage(page, baseURL, locale, '/game/', { ja: 'かがり', en: 'Kagari' });
+    const heading = page.getByRole('heading', { name, exact: true });
+    await expect(heading).toBeVisible({ timeout: 20000 });
+    const feature = page.locator('[data-shown]').filter({ has: heading });
+    const picture = feature.locator('img');
+    const source = await picture.evaluate(async image => {
+      await image.decode();
+      const url = new URL(image.currentSrc);
+      return url.searchParams.get('url') ?? decodeURIComponent(url.pathname);
+    });
+    expect(source).toBe(locale === 'en' ? '/images/en/yojo/y_0.webp' : '/images/yojo/111イチゴかがり.webp');
+    layouts.push(await boxes(feature.locator('img, [data-appearance="panel"]'), 2));
+  }
+  expectSameLayout(...layouts);
+
+  const picture = page.locator('[data-shown]').filter({ has: page.getByRole('heading', { name: 'Kagari' }) }).locator('img');
+  const landscape = await picture.boundingBox();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('[data-game-stage]')).toHaveAttribute('data-rotated', 'true');
+  const portrait = await picture.boundingBox();
+  expectSameLayout([[landscape.width, landscape.height]], [[portrait.height, portrait.width]]);
+
+  const copy = page.getByRole('region', { name: 'Kagari' });
+  await copy.locator('p').evaluate(text => { text.textContent = text.textContent.repeat(8); });
+  await expect.poll(() => copy.evaluate(region => region.scrollHeight - region.clientHeight)).toBeGreaterThan(0);
+  await copy.focus();
+  await expect(copy).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => copy.evaluate(region => region.scrollTop)).toBeGreaterThan(0);
+});

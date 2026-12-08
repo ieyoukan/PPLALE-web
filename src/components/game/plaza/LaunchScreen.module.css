@@ -9,15 +9,16 @@
 .roomPreview { --pad: 12px; position: absolute; top: 38px; right: 48px; z-index: 1; display: grid; gap: 4px; width: 200px; filter: none; }
 .roomPreview img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .roomPreview span { overflow: hidden; padding: 0 3px; color: var(--brand-cocoa-deep); font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-/* The card (the taller one) sets the height and the text is centred beside it: the text growing as its font arrives moves nothing. */
-.feature { display: flex; align-items: flex-start; gap: 44px; opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+/* Both languages share the same space for artwork and copy. */
+.feature { display: flex; align-items: center; gap: 44px; opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
 .feature[data-shown] { opacity: 1; transform: none; }
 .cardArt {
   /* The card as printed: no ring, no rounding, upright; it floats up and down (docs/design-system.md). */
-  position: relative; width: 236px; aspect-ratio: 2 / 3; overflow: hidden; filter: none; animation: float 5s ease-in-out infinite;
+  position: relative; flex: none; width: 236px; aspect-ratio: 2 / 3; overflow: hidden; filter: none; animation: float 5s ease-in-out infinite;
 }
 .cardArt img { object-fit: contain; }
-.cardText { --pad: 30px 34px; display: grid; gap: 10px; align-self: center; width: 420px; filter: none; }
+.cardText { --pad: 30px 34px; width: 420px; height: 270px; filter: none; }
+.cardCopy { display: grid; align-content: safe center; gap: 10px; height: 100%; overflow: auto; overflow-wrap: anywhere; word-break: auto-phrase; overscroll-behavior: contain; scrollbar-width: thin; }
 .cardText h2 { font-size: 30px; line-height: 1.2; color: var(--brand-cocoa); }
 .cardText p { font-size: 17px; line-height: 1.65; }
 .chips { display: flex; gap: 6px; }
@@ -47,9 +48,9 @@
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   .logo, .cardArt, .dots i, .stars i { animation: none; }
+  .feature, .loading i { transition: none; }
   .stars i { opacity: .55; }
 }
 .troubleText { display: grid; gap: 4px; font-size: 20px; font-weight: 700; color: var(--brand-cocoa); }
 .troubleText small { font-size: 13px; font-weight: 500; color: var(--brand-cocoa-soft); }
 .troubleActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-@media (max-width: 700px) { .launch { padding: 22px 18px; } .logo { width: 210px; } .roomPreview { top: 18px; right: 16px; width: 112px; } .feature { gap: 14px; } .cardArt { width: 120px; } .cardText { --pad: 18px 20px; width: min(55vw, 300px); } .cardText h2 { font-size: 19px; } .cardText p { font-size: 13px; } }
