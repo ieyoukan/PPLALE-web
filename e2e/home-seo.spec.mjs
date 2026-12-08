@@ -11,6 +11,7 @@ for (const width of [390, 1280]) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('お菓子争奪戦争ぷぷりえーる');
       await expect(page.getByRole('heading', { name: 'ゲームについて' })).toBeVisible();
       await expect(page.getByText('「お菓子争奪戦争ぷぷりえーる」は、', { exact: false })).toBeVisible();
+      await expect(page.locator('a[href="/intro-movie/"]')).toHaveCount(0);
       for (const href of ['/about', '/game', '/deck/2pick', '/community', '/deck-view']) {
         await expect(page.locator(`a[href="${href}/"]`).first()).toBeVisible();
       }
@@ -39,6 +40,31 @@ test('hydrates the home page and draws cards without hydration errors', async ({
   await page.getByRole('button', { name: '山札からカードをもう一度引く' }).click();
   await expect(cards.first()).toBeVisible();
   expect(errors.filter(error => /hydration|didn't match|does not match/i.test(error))).toEqual([]);
+});
+
+test('plays the intro movie when a browser extension tags video elements', async ({ page }) => {
+  const hydrationErrors = [];
+  const recordError = message => {
+    if (/hydrat|didn't match|does not match/i.test(message)) hydrationErrors.push(message);
+  };
+  page.on('pageerror', error => recordError(error.message));
+  page.on('console', message => { if (message.type() === 'error') recordError(message.text()); });
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      for (const video of document.querySelectorAll('video:not([data-video])')) video.dataset.video = '0';
+    }).observe(document, { childList: true, subtree: true });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '音を出す' }).scrollIntoViewIfNeeded();
+  const video = page.locator('video[aria-label="紹介ムービー"]');
+  await expect(video).toHaveAttribute('data-video', '0');
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('volume', 0.35);
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: '音を出す' }).click();
+  await expect(video).toHaveJSProperty('muted', false);
+  expect(hydrationErrors).toEqual([]);
 });
 
 test('sitemap includes the public pages and links the video to its watch page', async ({ request }) => {
@@ -84,9 +110,7 @@ test.describe('watch page without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('renders video controls and links back to the homepage', async ({ page, request }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name: '紹介ムービーの再生ページへ' }).click();
-    await expect(page).toHaveURL(/\/intro-movie\/$/);
+    await page.goto('/intro-movie/');
     const title = 'ぷぷりえーる 紹介ムービー';
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pplale.vercel.app/intro-movie/');

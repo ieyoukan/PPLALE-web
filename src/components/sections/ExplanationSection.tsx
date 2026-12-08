@@ -7,7 +7,6 @@ import styles from './ExplanationSection.module.css';
 import { css } from 'styled-system/css';
 import { Bi } from '@/i18n/Bi';
 import { useI18n } from '@/i18n/LocaleProvider';
-import { introVideo } from '@/lib/introVideo';
 
 // 解説カード情報
 const explanationCards = [
@@ -44,9 +43,6 @@ export default function ExplanationSection() {
           </div>
 
           <IntroMovie />
-          <Link href={introVideo.path} prefetch={false} className={styles.movieLink} data-ui-title>
-            <Bi ja="紹介ムービーの再生ページへ" en="Open the trailer page" /> <span aria-hidden="true">→</span>
-          </Link>
 
           <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))', gap: '10', mb: '10', mt: '10', md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16' } })}>
             {explanationCards.map((card) => (

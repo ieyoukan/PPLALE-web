@@ -8,84 +8,78 @@ import { introVideo } from '@/lib/introVideo';
 // 紹介ムービー。近づいたら読み込み、見えている間だけ無音で再生する（ブラウザは無音でないと自動再生しない）。
 export default function IntroMovie() {
   const { t } = useI18n();
+  const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(0.35);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const visibleRef = useRef(false);
 
   useEffect(() => {
-    if (videoRef.current) videoRef.current.volume = volume;
-  }, [volume]);
+    if (near && videoRef.current) videoRef.current.volume = volume;
+  }, [near, volume]);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReducedMotion(reduce);
-    // 手前で読み込みを始め、4割が見えたら再生、外れたら止める。
+    const frame = frameRef.current;
+    if (!frame) return;
+    setReducedMotion(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // 初期HTMLに枠を残し、拡張機能がハイドレーション前の動画に属性を足せないようにする。
     const loader = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setNear(true); loader.disconnect(); }
     }, { rootMargin: '300px 0px' });
-    const player = new IntersectionObserver(([entry]) => {
-      visibleRef.current = entry.isIntersecting;
-      if (reduce) return;
-      if (entry.isIntersecting) { if (video.currentSrc) void video.play().catch(() => {}); }
-      else video.pause();
-    }, { threshold: 0.4 });
     // Only after the page has loaded and the browser is idle: on a phone the movie is on the first screen, and
     // starting its ~6 MB at once took the bandwidth of the hero illustration (the home page's LCP).
     const idleSupported = typeof window.requestIdleCallback === 'function';
     let idle = 0;
     const watch = () => {
-      const start = () => { loader.observe(video); player.observe(video); };
+      const start = () => loader.observe(frame);
       idle = idleSupported ? window.requestIdleCallback(start, { timeout: 2000 }) : window.setTimeout(start, 200);
     };
     if (document.readyState === 'complete') watch(); else window.addEventListener('load', watch, { once: true });
     return () => {
       window.removeEventListener('load', watch);
       if (idleSupported) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
-      loader.disconnect(); player.disconnect();
+      loader.disconnect();
     };
   }, []);
 
-  // 読み込み前に見えた場合は、ソースを入れた直後に再生する。
   useEffect(() => {
     const video = videoRef.current;
-    if (!near || !video) return;
-    // The video has no <source> on first render. When the lazy-loaded sources are
-    // added later, restart resource selection so browsers such as Firefox pick
-    // them up instead of keeping the initial "no supported source" error.
-    video.load();
-    if (!visibleRef.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    void video.play().catch(() => {});
-  }, [near]);
+    if (!near || reducedMotion || !video) return;
+    const player = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void video.play().catch(() => {});
+      else video.pause();
+    }, { threshold: 0.4 });
+    player.observe(video);
+    return () => player.disconnect();
+  }, [near, reducedMotion]);
 
   const toggleSound = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
     const video = videoRef.current;
     if (!video) return;
-    const nextMuted = !muted;
     video.muted = nextMuted;
-    setMuted(nextMuted);
     if (!nextMuted && video.paused) void video.play().catch(() => {});
   };
 
   return (
-    <div className={styles.frame}>
-      <video
-        ref={videoRef}
-        className={styles.video}
-        poster={near ? introVideo.poster : undefined}
-        muted={muted}
-        loop
-        playsInline
-        preload="none"
-        controls={reducedMotion}
-        aria-label={t('紹介ムービー')}
-      >
-        {near && introVideo.sources.map(source => <source key={source.src} src={source.src} type={source.type} />)}
-      </video>
+    <div ref={frameRef} className={styles.frame}>
+      {near && (
+        <video
+          ref={videoRef}
+          className={styles.video}
+          poster={introVideo.poster}
+          muted={muted}
+          loop
+          playsInline
+          preload="none"
+          controls={reducedMotion}
+          aria-label={t('紹介ムービー')}
+        >
+          {introVideo.sources.map(source => <source key={source.src} src={source.src} type={source.type} />)}
+        </video>
+      )}
       {!reducedMotion && (
         <>
           <label className={styles.volume}>
