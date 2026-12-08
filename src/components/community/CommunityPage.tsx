@@ -9,7 +9,7 @@ import { SitePage, SitePanel } from '@/components/site/SitePage';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
 import { Bi } from '@/i18n/Bi';
 import { useI18n } from '@/i18n/LocaleProvider';
-import { DISCORD_INVITE_URL } from '@/lib/communityLinks';
+import { DISCORD_INVITE_URL, VRCHAT_GROUP_CODE, VRCHAT_GROUP_URL } from '@/lib/communityLinks';
 import type { FruitType } from '@/types/card';
 
 type Fruit = Exclude<FruitType, 'all'>;
@@ -28,6 +28,24 @@ export default function CommunityPage() {
   const { t, fruitLabel } = useI18n();
   return (
     <SitePage ja="コミュニティ" en="Community" pattern="blush" width="lg">
+      <SitePanel id="vrchat" size="sm" aria-labelledby="vrchat-heading" className={styles.vrchat}>
+        <Image src="/images/home/movie-poster.webp" alt="" width={1280} height={720} sizes="(max-width: 600px) 90vw, 500px" preload className={styles.world} />
+        <div className={styles.vrchatInfo}>
+          <h2 id="vrchat-heading" className={styles.vrchatHeading}><Bi ja="VRChatでプレイ" en="Play in VRChat" /></h2>
+          <div className={styles.actions}>
+            <OrnateFrame as="a" href={VRCHAT_GROUP_URL} target="_blank" rel="noopener noreferrer" size="line" className={styles.groupLink} data-ui-title>
+              <Bi ja="VRChatグループに参加" en="Join the VRChat group" /> <span aria-hidden="true">↗</span>
+            </OrnateFrame>
+            <OrnateFrame as={Link} href="/build" prefetch={false} size="line" className={styles.deckLink} data-ui-title>
+              <Bi ja="デッキをつくる" en="Build a deck" /> <span aria-hidden="true">→</span>
+            </OrnateFrame>
+          </div>
+          <p className={styles.groupHint}>
+            <Bi ja={<>VRChat内では <b>{VRCHAT_GROUP_CODE}</b> で検索できます。</>} en={<>Find us in VRChat by searching for <b>{VRCHAT_GROUP_CODE}</b>.</>} />
+          </p>
+        </div>
+      </SitePanel>
+
       <div className={styles.content}>
         <OrnateFrame as="a" appearance="panel" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={styles.link}>
           <span className={`${styles.art} ${styles.discordArt}`}>

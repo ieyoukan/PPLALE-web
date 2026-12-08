@@ -84,7 +84,7 @@ export default function ExplanationSection() {
                       })}>
                           <Bi ja="ルール・あそびかた" en="Rules and how to play" /> <span aria-hidden="true">→</span>
                         </Link>
-                        <Link href="/vrchat" prefetch={false} className={css({
+                        <Link href="/community/#vrchat" prefetch={false} className={css({
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         gap: '3', minH: '12', px: '6', py: '3',
                         bg: 'var(--brand-vanilla)', color: 'var(--brand-cocoa-deep)', rounded: 'xl', fontSize: 'lg', fontWeight: 'bold',

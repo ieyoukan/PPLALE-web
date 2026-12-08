@@ -5,6 +5,7 @@ import '@/app/panda.css';
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import type { RulesHeading } from './RulesDoc';
 import { RULES_ENGLISH_ID, rulesHeadingEnglish } from './RulesEnglish';
 import { Bi } from '@/i18n/Bi';
@@ -12,7 +13,6 @@ import { useI18n } from '@/i18n/LocaleProvider';
 import styles from './AboutPage.module.css';
 import { SitePage, SitePanel } from '@/components/site/SitePage';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
-import { VRCHAT_WORLD_URL } from '@/lib/communityLinks';
 import { allSlides, clampPage, groupOf, groups } from './aboutSlides';
 import type { Slide } from './aboutSlides';
 
@@ -163,10 +163,10 @@ export default function AboutPage({ rulesDoc, rulesHeadings }: { rulesDoc: React
         <a href="#text"><span aria-hidden="true">📝</span><Bi ja="もじでよむ" en="Text" /></a>
       </nav>}>
       <div className={styles.about}>
-        <a href={VRCHAT_WORLD_URL} target="_blank" rel="noopener noreferrer" className={styles.world}>
+        <Link href="/community/#vrchat" prefetch={false} className={styles.world}>
           <Image src="/VRChat-Logo-Black.png" alt="" width={48} height={24} />
-          <Bi ja="ワールドであそぶ" en="Visit the VRChat world" /> <span aria-hidden="true">↗</span>
-        </a>
+          <Bi ja="VRChatでプレイ" en="Play in VRChat" /> <span aria-hidden="true">→</span>
+        </Link>
 
         <section id="book" aria-labelledby="book-heading" className={styles.part}>
           <h2 id="book-heading" className={styles.partTitle}><Bi ja="あらすじとルールの本" en="Picture book" /></h2>

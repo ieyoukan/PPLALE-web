@@ -53,9 +53,9 @@
 
 ### VRChatとコミュニティ（2026-12-08）
 
-トップのカードは「ぷぷりえーるとは」「ブラウザでプレイ」「VRChatでプレイ」の順。ブラウザは `/game/`、VRChatは `/vrchat/` へ進む。VRChatの案内はクリームの無地と共通の飾り枠を使い、紹介ムービーのワールド全景（`movie-poster.webp`）の下に「ワールドを開く」と「デッキをつくる」（`/build/`）を置く。トップの紹介と「もっと、ぷぷりえーる」からも同じ案内に進める。
+トップのカードは「ぷぷりえーるとは」「ブラウザでプレイ」「コミュニティ」の順。コミュニティの先頭（`/community/#vrchat`）に「VRChatでプレイ」を置く。紹介ムービーのワールド全景（`movie-poster.webp`）に「VRChatグループに参加」と「デッキをつくる」（`/build/`）を添える。トップの紹介・「もっと、ぷぷりえーる」・あそびかたからも同じ案内に進める。
 
-コミュニティ（`/community/`）にはDiscordへの入口と大会の一覧を置く。旧「大会について」（`/tournament`）は `next.config.ts` でここへ恒久的に転送する。Discordの絵は、桜色の斜めストライプに `rikusu-momoka.webp` の2人（りくす・ももか）を白い縁取りで重ねる。カード枠（`OrnateFrame` の `appearance="panel"`）はホバーで面の色を変える。大会は果物のアイコン・名前・ひとことを1行ずつ並べ、狭い画面ではひとことを名前の下へ回す。ようかん杯は2Pickへリンクし、大会の日程とレギュレーションはDiscordで案内する。ワールドとDiscordのURLは `src/lib/communityLinks.ts` に置く。
+VRChatの下にDiscordへの入口と大会の一覧を置く。旧「大会について」（`/tournament`）は `next.config.ts` でコミュニティへ恒久的に転送する。Discordの絵は、桜色の斜めストライプに `rikusu-momoka.webp` の2人（りくす・ももか）を白い縁取りで重ねる。カード枠（`OrnateFrame` の `appearance="panel"`）はホバーで面の色を変える。大会は果物のアイコン・名前・ひとことを1行ずつ並べ、狭い画面ではひとことを名前の下へ回す。ようかん杯は2Pickへリンクし、大会の日程とレギュレーションはDiscordで案内する。VRChatグループのコードとDiscordのURLは `src/lib/communityLinks.ts` に置く。
 
 ## 形と文字
 

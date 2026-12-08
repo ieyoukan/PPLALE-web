@@ -1,4 +1,27 @@
-/* コミュニティ：Discordへの入口（カードの飾り枠）と大会の一覧。 */
+/* VRChatのグループを案内し、その下にDiscordと大会を並べる。 */
+.vrchat[data-size='sm'] {
+  --pad: clamp(18px, 3vw, 26px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(14px, 3vw, 26px);
+  margin-bottom: 24px;
+  scroll-margin-top: 76px;
+}
+.world { display: block; width: 100%; height: auto; }
+.vrchatInfo { display: grid; min-width: 0; gap: 12px; }
+.vrchatHeading { margin: 0; color: var(--brand-cocoa); font-size: clamp(20px, 2.8vw, 28px); line-height: 1.4; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.groupLink, .deckLink {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; text-align: center; text-wrap: balance; word-break: auto-phrase;
+}
+.groupLink { --frame-face: var(--brand-pink); }
+.groupLink:hover { --frame-face: var(--brand-blush); }
+.deckLink { --frame-face: var(--brand-vanilla-wash); }
+.deckLink:hover { --frame-face: var(--brand-vanilla); }
+.groupHint { margin: 0; color: var(--brand-cocoa-soft); font-size: 14px; line-height: 1.6; word-break: auto-phrase; }
+
 .content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
 .link {
   --pad: 14px; --corner: 56px;
@@ -54,6 +77,10 @@ a.cup:focus-visible { outline: 3px solid var(--brand-cocoa); outline-offset: 2px
 
 @media (max-width: 760px) {
   .content { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 600px) {
+  .vrchat[data-size='sm'] { grid-template-columns: minmax(0, 1fr); margin-bottom: 18px; }
+  .actions > * { flex: 1 0 100%; }
 }
 @media (max-width: 420px) {
   .fruits { width: 66px; }

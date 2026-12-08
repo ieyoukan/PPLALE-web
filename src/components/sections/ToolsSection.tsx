@@ -7,7 +7,7 @@ import { Bi } from '@/i18n/Bi';
 import { useI18n } from '@/i18n/LocaleProvider';
 
 const destinations = [
-  { href: '/vrchat', title: 'VRChatでプレイ', description: 'ワールド・デッキ構築', en: 'Play in VRChat', enDescription: 'World and deck builder', image: 'gitty.webp', color: 'mint' },
+  { href: '/community/#vrchat', title: 'VRChatでプレイ', description: 'グループ・デッキ構築', en: 'Play in VRChat', enDescription: 'Group and deck builder', image: 'gitty.webp', color: 'mint' },
   { href: '/deck/2pick', title: '2Pickであそぶ', description: '選ぶたび、わくわく。', en: 'Play 2Pick', enDescription: 'Every pick is a thrill.', image: 'rikusu-mug.webp', color: 'yellow' },
   { href: '/community', title: 'コミュニティ', description: 'Discord・大会', en: 'Community', enDescription: 'Discord and tournaments', image: 'gato-mug.webp', color: 'pink' },
   { href: '/deck-view', title: 'デッキを画像に', description: 'お気に入りをシェアしよう。', en: 'Deck image', enDescription: 'Share your favorite deck.', image: 'shuo.webp', color: 'peach' },

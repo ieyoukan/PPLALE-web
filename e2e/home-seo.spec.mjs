@@ -11,7 +11,7 @@ for (const width of [390, 1280]) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('お菓子争奪戦争ぷぷりえーる');
       await expect(page.getByRole('heading', { name: 'ゲームについて' })).toBeVisible();
       await expect(page.getByText('「お菓子争奪戦争ぷぷりえーる」は、', { exact: false })).toBeVisible();
-      for (const href of ['/about', '/game', '/vrchat', '/deck/2pick', '/community', '/deck-view']) {
+      for (const href of ['/about', '/game', '/deck/2pick', '/community', '/deck-view']) {
         await expect(page.locator(`a[href="${href}/"]`).first()).toBeVisible();
       }
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pplale.vercel.app/');
@@ -45,7 +45,7 @@ test('sitemap includes the public pages and links the video to its watch page', 
   const response = await request.get('/sitemap.xml');
   expect(response.ok()).toBe(true);
   const xml = await response.text();
-  for (const path of ['', 'about/', 'game/', 'vrchat/', 'build/', 'deck/2pick/', 'community/']) {
+  for (const path of ['', 'about/', 'game/', 'build/', 'deck/2pick/', 'community/']) {
     expect(xml).toContain(`<loc>https://pplale.vercel.app/${path}</loc>`);
   }
   expect(xml).toContain('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"');
@@ -59,24 +59,25 @@ test('sitemap includes the public pages and links the video to its watch page', 
 test.describe('play links without JavaScript', () => {
   test.use({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
 
-  test('the VRChat guide links to the world and deck builder, and community links to Discord', async ({ page }) => {
+  test('community links to the VRChat group, deck builder and Discord', async ({ page }) => {
     await page.goto('/');
     const menu = page.getByRole('navigation', { name: 'メニュー', exact: true });
     await expect(menu.getByRole('link', { name: 'ブラウザでプレイ' })).toHaveAttribute('href', '/game/');
-    await menu.getByRole('link', { name: 'VRChatでプレイ' }).click();
-    await expect(page).toHaveURL('/vrchat/');
-    await expect(page.getByRole('heading', { level: 1, name: 'VRChatでプレイ' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'コミュニティ' })).toHaveAttribute('href', '/community/');
+    await page.getByRole('region', { name: 'ゲームについて' }).getByRole('link', { name: 'VRChatでプレイ' }).click();
+    await expect(page).toHaveURL('/community/#vrchat');
+    const guide = page.getByRole('region', { name: 'VRChatでプレイ' });
+    await expect(guide.getByRole('heading', { level: 2, name: 'VRChatでプレイ' })).toBeInViewport();
     await expect(page.getByRole('main')).toHaveCount(1);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pplale.vercel.app/vrchat/');
-    const world = page.getByRole('link', { name: 'ワールドを開く' });
-    await expect(world).toHaveAttribute('href', /^https:\/\/vrchat\.com\/home\/launch\?worldId=wrld_/);
-    await expect(world).toHaveAttribute('target', '_blank');
-    await page.getByRole('link', { name: 'デッキをつくる' }).click();
-    await expect(page).toHaveURL('/build/');
-    await page.goto('/community/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pplale.vercel.app/community/');
+    const group = guide.getByRole('link', { name: 'VRChatグループに参加' });
+    await expect(group).toHaveAttribute('href', 'https://vrc.group/PPLALE.7034');
+    await expect(group).toHaveAttribute('target', '_blank');
+    await expect(guide.getByText('PPLALE.7034', { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(page.getByRole('link', { name: /Discordに参加/ })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: '大会', exact: true })).toBeVisible();
-    await expect(page.locator('a[href^="https://vrchat.com/home/launch"]')).toHaveCount(0);
+    await guide.getByRole('link', { name: 'デッキをつくる' }).click();
+    await expect(page).toHaveURL('/build/');
   });
 });
 
