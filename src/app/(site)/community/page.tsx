@@ -3,8 +3,8 @@ import CommunityPage from '@/components/community/CommunityPage';
 
 export const metadata: Metadata = {
   title: 'コミュニティ',
-  description: 'ぷぷりえーるのDiscordサーバーとVRChatワールドへの入口。大会の案内もこちら。',
-  alternates: { canonical: '/community' },
+  description: 'VRChatでぷぷりえーるを遊ぶ方へ。VRChatグループ、デッキ構築、Discordサーバーと大会をご案内します。',
+  alternates: { canonical: '/community/' },
 };
 
 export default function Community() {

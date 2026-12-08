@@ -1,16 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-test('home prioritizes the logo and starts auth only when a game consumer appears', async ({ page }) => {
+test('home prioritizes the hero illustration and starts auth only when a game consumer appears', async ({ page }) => {
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   const logo = page.getByRole('img', { name: 'お菓子争奪戦争ぷぷりえーる', exact: true });
   await expect(logo).toHaveAttribute('loading', 'eager');
-  await expect(logo).toHaveAttribute('fetchpriority', 'high');
+  const illustration = page.getByRole('region', { name: 'ぷぷりえーるを遊ぶ', exact: true }).locator('img').first();
+  await expect(illustration).toHaveAttribute('fetchpriority', 'high');
   expect(await page.evaluate(() => !!globalThis.pplaleAuth)).toBe(false);
 
-  await page.getByRole('navigation', { name: 'メニュー', exact: true }).getByRole('link', { name: 'ゲームをプレイ', exact: true }).click();
+  await page.getByRole('navigation', { name: 'メニュー', exact: true }).getByRole('link', { name: 'ブラウザでプレイ', exact: true }).click();
   // The game opens on its launch screen, then the player's room.
   await expect(page.locator('[data-game-stage]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!globalThis.pplaleAuth)).toBe(true);

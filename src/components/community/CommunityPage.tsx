@@ -9,7 +9,7 @@ import { SitePage, SitePanel } from '@/components/site/SitePage';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
 import { Bi } from '@/i18n/Bi';
 import { useI18n } from '@/i18n/LocaleProvider';
-import { DISCORD_INVITE_URL, VRCHAT_WORLD_URL } from '@/lib/communityLinks';
+import { DISCORD_INVITE_URL, VRCHAT_GROUP_CODE, VRCHAT_GROUP_URL } from '@/lib/communityLinks';
 import type { FruitType } from '@/types/card';
 
 type Fruit = Exclude<FruitType, 'all'>;
@@ -27,21 +27,26 @@ const tournaments: { ja: string; en: string; fruits: Fruit[]; jaNote: string; en
 export default function CommunityPage() {
   const { t, fruitLabel } = useI18n();
   return (
-    <SitePage ja="コミュニティ" en="Community" pattern="blush" width="lg"
-      lead={<Bi ja="VRChatのワールドとDiscordで、いっしょに遊ぼう！" en="Play together in the VRChat world and on Discord!" />}>
-      <div className={styles.links}>
-        <OrnateFrame as="a" appearance="panel" href={VRCHAT_WORLD_URL} target="_blank" rel="noopener noreferrer" className={styles.link}>
-          <span className={styles.art}>
-            <Image src="/images/home/movie-poster.webp" alt="" fill sizes="(max-width: 760px) 90vw, 460px" preload loading="eager" fetchPriority="high" className={styles.world} />
-          </span>
-          <span className={styles.caption}>
-            <Image src="/VRChat-Logo-Black.png" alt="" width={64} height={32} className={`${styles.brand} ${styles.wordmark}`} />
-            <span className={styles.name}><Bi ja="ワールドであそぶ" en="Visit the world" /></span>
-            <span className={styles.go} aria-hidden="true">↗</span>
-          </span>
-          <span className={styles.sr}>{t('VRChatで開きます')}</span>
-        </OrnateFrame>
+    <SitePage ja="コミュニティ" en="Community" pattern="blush" width="lg">
+      <SitePanel id="vrchat" size="sm" aria-labelledby="vrchat-heading" className={styles.vrchat}>
+        <Image src="/images/home/movie-poster.webp" alt="" width={1280} height={720} sizes="(max-width: 600px) 90vw, 500px" preload className={styles.world} />
+        <div className={styles.vrchatInfo}>
+          <h2 id="vrchat-heading" className={styles.vrchatHeading}><Bi ja="VRChatでプレイ" en="Play in VRChat" /></h2>
+          <div className={styles.actions}>
+            <OrnateFrame as="a" href={VRCHAT_GROUP_URL} target="_blank" rel="noopener noreferrer" size="line" className={styles.groupLink} data-ui-title>
+              <Bi ja="VRChatグループに参加" en="Join the VRChat group" /> <span aria-hidden="true">↗</span>
+            </OrnateFrame>
+            <OrnateFrame as={Link} href="/build" prefetch={false} size="line" className={styles.deckLink} data-ui-title>
+              <Bi ja="デッキをつくる" en="Build a deck" /> <span aria-hidden="true">→</span>
+            </OrnateFrame>
+          </div>
+          <p className={styles.groupHint}>
+            <Bi ja={<>VRChat内では <b>{VRCHAT_GROUP_CODE}</b> で検索できます。</>} en={<>Find us in VRChat by searching for <b>{VRCHAT_GROUP_CODE}</b>.</>} />
+          </p>
+        </div>
+      </SitePanel>
 
+      <div className={styles.content}>
         <OrnateFrame as="a" appearance="panel" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={styles.link}>
           <span className={`${styles.art} ${styles.discordArt}`}>
             <Image src="/images/game/characters/rikusu-momoka.webp" alt="" fill sizes="(max-width: 760px) 70vw, 340px" className={styles.friends} />
@@ -53,26 +58,26 @@ export default function CommunityPage() {
           </span>
           <span className={styles.sr}>{t('Discordの招待ページを開きます')}</span>
         </OrnateFrame>
-      </div>
 
-      <SitePanel size="sm" aria-labelledby="tournament-heading" className={styles.tournaments}>
-        <h2 id="tournament-heading" className={styles.smallHeading}><Bi ja="大会" en="Tournaments" /></h2>
-        <ul className={styles.cups}>
-          {tournaments.map(cup => {
-            const body = <>
-              <span className={styles.fruits} role="img" aria-label={cup.fruits.map(fruitLabel).join('・')}>
-                {cup.fruits.map(fruit => <Image key={fruit} src={`/images/game/fruits/${fruit}.webp`} alt="" width={24} height={24} />)}
-              </span>
-              <span className={styles.cupName}><Bi ja={cup.ja} en={cup.en} /></span>
-              <span className={styles.cupNote}><Bi ja={cup.jaNote} en={cup.enNote} /></span>
-              {cup.href && <span className={styles.cupGo} aria-hidden="true">→</span>}
-            </>;
-            return <li key={cup.en}>{cup.href ? <Link href={cup.href} prefetch={false} className={styles.cup}>{body}</Link> : <div className={styles.cup}>{body}</div>}</li>;
-          })}
-        </ul>
-        <p className={styles.cupMore}><Bi ja="ほかにも、さまざまなレギュレーションの大会があります。" en="There are also tournaments with many other rules." /></p>
-        <p className={styles.cupFoot}><Bi ja="日程・レギュレーションはDiscordでお知らせします" en="Dates and rules are announced on Discord" /></p>
-      </SitePanel>
+        <SitePanel size="sm" aria-labelledby="tournament-heading" className={styles.tournaments}>
+          <h2 id="tournament-heading" className={styles.smallHeading}><Bi ja="大会" en="Tournaments" /></h2>
+          <ul className={styles.cups}>
+            {tournaments.map(cup => {
+              const body = <>
+                <span className={styles.fruits} role="img" aria-label={cup.fruits.map(fruitLabel).join('・')}>
+                  {cup.fruits.map(fruit => <Image key={fruit} src={`/images/game/fruits/${fruit}.webp`} alt="" width={24} height={24} />)}
+                </span>
+                <span className={styles.cupName}><Bi ja={cup.ja} en={cup.en} /></span>
+                <span className={styles.cupNote}><Bi ja={cup.jaNote} en={cup.enNote} /></span>
+                {cup.href && <span className={styles.cupGo} aria-hidden="true">→</span>}
+              </>;
+              return <li key={cup.en}>{cup.href ? <Link href={cup.href} prefetch={false} className={styles.cup}>{body}</Link> : <div className={styles.cup}>{body}</div>}</li>;
+            })}
+          </ul>
+          <p className={styles.cupMore}><Bi ja="ほかにも、さまざまなレギュレーションの大会があります。" en="There are also tournaments with many other rules." /></p>
+          <p className={styles.cupFoot}><Bi ja="日程・レギュレーションはDiscordでお知らせします" en="Dates and rules are announced on Discord" /></p>
+        </SitePanel>
+      </div>
     </SitePage>
   );
 }
