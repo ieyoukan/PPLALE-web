@@ -1,5 +1,5 @@
 import '@/app/panda.css';
-import AppShell from './AppShell';
+import DeckToolsShell from './DeckToolsShell';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { getRequestLocale } from '@/i18n/server';
 import type { Metadata } from 'next';
@@ -34,13 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function DeckToolsLayout({ children }: { children: React.ReactNode }) {
   const locale = await getRequestLocale();
 
   return (
     <DarkModeProvider><SettingsProvider><LocaleProvider initialLocale={locale}>
       <div lang={locale}>
-        <AppShell>{children}</AppShell>
+        <DeckToolsShell>{children}</DeckToolsShell>
       </div>
     </LocaleProvider></SettingsProvider></DarkModeProvider>
   );

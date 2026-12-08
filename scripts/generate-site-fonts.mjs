@@ -69,7 +69,7 @@ export async function sitePageCodePoints() {
   const components = await Promise.all(['src/components/about', 'src/components/site', 'src/components/community'].map(sourceFiles));
   const points = await codePoints([
     ...components.flat(),
-    ...['about', 'community', 'contact', 'credits', 'terms', 'privacy-policy'].map(page => `src/app/${page}/page.tsx`),
+    ...['about', 'community', 'contact', 'credits', 'terms', 'privacy-policy'].map(page => `src/app/(site)/${page}/page.tsx`),
   ]);
   for (const char of await readFile(path.join(root, 'docs/game-rules.md'), 'utf8')) points.add(char.codePointAt(0));
   return points;
