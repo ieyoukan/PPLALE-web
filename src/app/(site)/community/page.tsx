@@ -3,7 +3,7 @@ import CommunityPage from '@/components/community/CommunityPage';
 
 export const metadata: Metadata = {
   title: 'コミュニティ',
-  description: 'ぷぷりえーるのDiscordサーバーとVRChatワールドへの入口。大会の案内もこちら。',
+  description: 'ぷぷりえーるのDiscordサーバーと大会の案内。日程やレギュレーションはDiscordでお知らせします。',
   alternates: { canonical: '/community' },
 };
 

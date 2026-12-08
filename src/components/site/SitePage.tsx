@@ -21,11 +21,11 @@ export function SitePage({ ja, en, pattern = 'plain', width = 'md', lead, header
   return (
     <div className={styles.page} data-pattern={pattern}>
       <SiteHeader>{headerActions}</SiteHeader>
-      <main className={styles.main} data-width={width}>
+      <div className={styles.main} data-width={width}>
         <SiteTitle ja={ja} en={en} />
         {lead && <p className={styles.lead}>{lead}</p>}
         {children}
-      </main>
+      </div>
       <Footer />
     </div>
   );
