@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import type { MatchRules } from '@pplale/game-core';
 import { useI18n } from '@/i18n/LocaleProvider';
+import { fruitsOfDeck } from '@/lib/game/catalog';
 import { DECK_LIMITS, deckCode, deckProblems, deleteDeck, parseDeckCode, saveDeck } from '@/lib/game/deckStore';
 import type { DeckDraft, StoredDeck } from '@/lib/game/deckStore';
 import { DeckCardLayout } from '@/components/shared/deck/DeckCardLayout';
@@ -14,7 +15,7 @@ import CardDetail from '@/components/shared/card/CardDetail';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
 import { GameIcon } from '@/components/shared/ui/GameIcon';
 import type { CardInfo } from '@/types/card';
-import { CardBack, CardImage, CostCurve, FruitChips, fruitsOfDeck } from './deckParts';
+import { CardBack, CardImage, CostCurve, FruitChips } from './deckParts';
 import type { Cards } from './deckParts';
 import styles from './Decks.module.css';
 import { SLEEVES, sleeveNames } from '@/lib/game/sleeves';
@@ -108,7 +109,7 @@ export function DeckQuick({ deck, uid, cards, rules, onEdit, onConfirm, onClose,
     <div className={styles.quickMain}>
       <label className={styles.nameField}><GameIcon name="pen" /><input value={name} maxLength={200} aria-label={t('デッキの名前')} placeholder={t('無名のデッキ')} onChange={event => setName(event.target.value)} onBlur={rename} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur(); }} /></label>
       <div className={styles.quickTags}>
-        <FruitChips fruits={fruitsOfDeck([...deck.yojo, ...deck.sweet], cards)} />
+        <FruitChips fruits={fruitsOfDeck(deck)} />
         {rules && complete && <span className={problems.length ? styles.misfits : styles.fits}>{problems.length ? t('このルーム×') : <><GameIcon name="check" />{t('このルームOK')}</>}</span>}
       </div>
       {choosing === 'playable' ? <div className={styles.playables} role="group" aria-label={t('プレイアブルを選ぶ')}>

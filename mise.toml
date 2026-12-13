@@ -14,8 +14,8 @@ description = "Start the Next.js development server"
 run = "pnpm run dev"
 
 [tasks.check]
-description = "Run type checking, linting, and card data checks"
-depends = ["typecheck", "lint", "cards-check", "ui-structure", "generated-files"]
+description = "Run type checking, linting, card data, and deck search checks"
+depends = ["typecheck", "lint", "cards-check", "ui-structure", "deck-search", "generated-files"]
 
 [tasks.typecheck]
 run = "pnpm run typecheck"
@@ -32,6 +32,9 @@ run = "pnpm run build"
 
 [tasks.ui-structure]
 run = "pnpm run check:ui"
+
+[tasks.deck-search]
+run = "node --test tests/deck-search.test.mjs"
 
 [tasks.generated-files]
 description = "Fail when generated output that .gitignore excludes is committed"

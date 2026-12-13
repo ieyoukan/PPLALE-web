@@ -1,15 +1,25 @@
 import { test, expect } from '@playwright/test';
 import { arena, hand } from '../packages/game-core/tests/helpers.mjs';
 
-test('game menu loads small font subsets without fetching match assets', async ({ page }) => {
-  const assets = [], fonts = new Map();
-  page.on('request', request => { if (request.url().includes('/game-assets/cards/')) assets.push(request.url()); });
-  page.on('response', response => { if (response.url().includes('/fonts/generated/')) fonts.set(response.url(), response); });
+test('game setup uses small core font subsets and deck search reuses startup assets', async ({ page }) => {
+  const fonts = new Map();
+  page.on('response', response => {
+    if (/-(?:home|game-menu)-[\da-f]+\.woff2$/.test(response.url())) fonts.set(response.url(), response);
+  });
   await page.goto('/game/cpu/');
   await expect(page.getByRole('button', { name: /対戦をはじめる/ })).toBeEnabled();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState('networkidle');
+  // Startup warms the board assets and may download fonts for the room behind the menu.
+  const assets = [];
+  page.on('request', request => {
+    if (request.url().includes('/game-assets/cards/') || request.url().includes('/fonts/generated/')) assets.push(request.url());
+  });
+  await page.getByRole('searchbox', { name: 'デッキを探す' }).fill('いちご');
+  await expect(page.getByRole('combobox', { name: 'あなたのデッキ' }).getByRole('option')).toHaveCount(1);
+  await page.waitForLoadState('networkidle');
   expect(assets).toEqual([]);
+  expect(fonts.size).toBeGreaterThan(0);
   expect(fonts.size).toBeLessThanOrEqual(6);
   let bytes = 0;
   for (const response of fonts.values()) { expect(response.ok()).toBe(true); bytes += (await response.body()).length; }

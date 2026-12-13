@@ -10,7 +10,8 @@ import { DECKS_PATH, savedMatchRules, sideLabel } from '@/lib/game/sessionStore'
 import type { Levels, MatchSetup, Mode } from '@/lib/game/sessionStore';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/i18n/LocaleProvider';
-import { DeckSelect, UnusableDecks, useDeckChoices } from './DeckSelect';
+import { DeckSearch } from '@/components/shared/deck/DeckSearch';
+import { DeckSelect, UnusableDecks, useDeckChoices, useDeckChoiceSearch } from './DeckSelect';
 import { RulePicker } from './RulePicker';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
 import styles from './GameSetupControls.module.css';
@@ -32,6 +33,7 @@ export function GameSetup({ modes, onStart }: {
     // Both decks follow the same rules. Each side keeps its pick while the rules allow it; else it gets the first deck that fits.
     const [rules, setRules] = useState<MatchRules>(defaultMatchRules);
     const { choices, saved } = useDeckChoices(rules, 'この対戦');
+    const { search, visibleChoices } = useDeckChoiceSearch(choices);
     const [selected, setSelected] = useState(['', '']);
     const chosen = selected.map(id => usableChoice(choices, id));
     const [mode, setMode] = useState<Mode>(modes[0]);
@@ -90,12 +92,16 @@ export function GameSetup({ modes, onStart }: {
       <RulePicker rules={rules} onChange={next => { setRules(next); setError(''); }} compact />
     </OrnateFrame>
     {/* The opponent's deck first, then this player's (when watching, CPU 1 then CPU 2). */}
-    <OrnateFrame size="sm" className={`${styles.deckTable} ${layout.decks}`}>{(mode === 'watch' ? [0, 1] : [1, 0]).map(side => <label key={side}>
-      <span data-ui-title>{mode === 'watch' ? t('{name}のデッキ', { name: t(sideLabel(mode, side as Side)) }) : t(side === 0 ? 'あなたのデッキ' : '相手のデッキ')}</span>
-      <DeckSelect choices={choices} chosen={chosen[side]} onChange={id => setSelected(previous => previous.map((value, index) => index === side ? id : value))} />
-    </label>)}</OrnateFrame>
+    <OrnateFrame size="sm" className={`${styles.deckTable} ${layout.decks}`}>
+      <DeckSearch search={search} className={styles.deckSearch} />
+      {(mode === 'watch' ? [0, 1] : [1, 0]).map(side => <label key={side}>
+        <span data-ui-title>{mode === 'watch' ? t('{name}のデッキ', { name: t(sideLabel(mode, side as Side)) }) : t(side === 0 ? 'あなたのデッキ' : '相手のデッキ')}</span>
+        <DeckSelect choices={visibleChoices} chosen={chosen[side]} onChange={id => setSelected(previous => previous.map((value, index) => index === side ? id : value))} />
+      </label>)}
+      {!saved.loading && visibleChoices.length === 0 && <p className={`${styles.help} ${styles.emptyDecks}`} role="status">{t('条件に合うデッキがありません')}</p>}
+    </OrnateFrame>
     {!user ? <button className={`${styles.secondaryButton} ${layout.login}`} onClick={() => { signInWithGoogle().catch(() => setError('ログインできませんでした')); }}>{t('Googleでログインして保存済みデッキを使う')}</button> : <p className={`${styles.help}`}>{saved.loading ? t('デッキを読み込み中…') : t('{count}件の保存済みデッキ', { count: saved.decks.length })} · <Link href={DECKS_PATH}>{t('デッキを編集する')}</Link></p>}
-    <UnusableDecks choices={choices} className={styles.ruleSettings} />
+    <UnusableDecks choices={visibleChoices} className={styles.ruleSettings} />
     {saved.error && <p role="alert" className={styles.error}>{t(saved.error)}</p>}
     {error && <p role="alert" className={styles.error}>{gameText(error)}</p>}
     <OrnateFrame as="button" size="line" data-ui-title data-landscape-action className={`${styles.startButton} ${layout.start}`} disabled={starting || chosen.some(choice => !choice)} aria-busy={starting} onClick={() => void start()}>{t(starting ? '対戦を準備中…' : '対戦をはじめる')} <span>→</span></OrnateFrame>

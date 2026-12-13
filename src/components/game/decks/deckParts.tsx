@@ -3,7 +3,6 @@
 // デッキ管理の画面で共用する小さな部品：表示中の言語のカード、カード画像、コストカーブ、使っているフルーツ。
 import { useMemo } from 'react';
 import Image from 'next/image';
-import { fruits as fruitOrder } from '@pplale/game-core';
 import type { Fruit } from '@pplale/game-core';
 import { getCardCatalog } from '@/data/catalog';
 import { useI18n } from '@/i18n/LocaleProvider';
@@ -44,8 +43,6 @@ export function CostCurve({ ids, cards, kind, height = 30 }: { ids: string[]; ca
 }
 
 export const fruitColors: Record<Fruit, string> = { strawberry: '#ef6f8c', grape: '#9a6bd1', melon: '#7da552', orange: '#f0a04b' };
-/** The fruits a deck's 幼女 and お菓子 use, in the game's order. */
-export const fruitsOfDeck = (ids: string[], cards: Cards): Fruit[] => fruitOrder.filter(fruit => ids.some(id => cards.byId.get(id)?.fruit === fruit));
 
 export function FruitChips({ fruits }: { fruits: Fruit[] }) {
   const { fruitLabel } = useI18n();

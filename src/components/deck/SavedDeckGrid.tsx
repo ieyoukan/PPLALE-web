@@ -3,11 +3,13 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { deleteDoc, doc } from 'firebase/firestore';
+import type { Fruit } from '@pplale/game-core';
 import { css } from 'styled-system/css';
 import { button } from 'styled-system/recipes';
 import { db } from '@/lib/firebase';
 import { useI18n } from '@/i18n/LocaleProvider';
 import { getCardCatalog } from '@/data/catalog';
+import { deckFruitOptions, exactDeckFruitModes, fruitsOfCards, matchesDeckFruits } from '@/lib/deckSearch';
 import SavedDeckThumbnail from './SavedDeckThumbnail';
 import { useSavedDeckPages } from './useSavedDeckPages';
 import type { SavedDeckSummary } from './useSavedDeckPages';
@@ -15,8 +17,6 @@ import type { SavedDeckSummary } from './useSavedDeckPages';
 const fieldClass = css({ w: 'full', rounded: 'md', borderWidth: '1px', borderColor: 'gray.300', bg: 'white', px: '3', py: '2', color: 'gray.900', _dark: { borderColor: 'gray.600', bg: 'gray.800', color: 'gray.100' } });
 const labelClass = css({ display: 'grid', gap: '1', fontSize: 'sm', color: 'gray.600', _dark: { color: 'gray.300' } });
 const DISPLAY_PAGE_SIZE = 12;
-const FRUIT_OPTIONS = ['strawberry', 'grape', 'melon', 'orange'] as const;
-type DeckFruit = typeof FRUIT_OPTIONS[number];
 type DeckSort = 'updated-desc' | 'updated-asc' | 'name-asc' | 'name-desc';
 
 export default function SavedDeckGrid({ userId }: { userId: string }) {
@@ -24,7 +24,7 @@ export default function SavedDeckGrid({ userId }: { userId: string }) {
   const { decks, isLoading, hasMore, error, loadMore, removeDeck } = useSavedDeckPages(userId);
   const [filter, setFilter] = useState('');
   const [sort, setSort] = useState<DeckSort>('updated-desc');
-  const [fruits, setFruits] = useState<DeckFruit[]>([]);
+  const [fruits, setFruits] = useState<Fruit[]>([]);
   const [playable, setPlayable] = useState('all');
   const [displayCount, setDisplayCount] = useState(DISPLAY_PAGE_SIZE);
   const [deleteTarget, setDeleteTarget] = useState<SavedDeckSummary | null>(null);
@@ -35,18 +35,14 @@ export default function SavedDeckGrid({ userId }: { userId: string }) {
   const catalog = getCardCatalog(locale);
   const filteredDecks = useMemo(() => {
     const cards = new Map([...catalog.allYojoCards, ...catalog.allSweetCards].map(card => [card.id, card]));
+    const fruitModes = exactDeckFruitModes(fruits);
     const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
     const filtered = decks.filter(deck => {
       if (!(deck.name || t('無名のデッキ')).normalize('NFKC').toLocaleLowerCase(locale).includes(search)) return false;
       if (playable !== 'all' && (playable === 'none' ? !!deck.playableCardId : deck.playableCardId !== playable)) return false;
       if (fruits.length === 0) return true;
-      const deckFruits = new Set<string>();
-      for (const id of [...deck.yojoDeckIds, ...deck.sweetDeckIds]) {
-        const fruit = cards.get(id)?.fruit;
-        // Common sweets do not add another fruit to the deck's combination.
-        if (fruit && fruit !== 'all') deckFruits.add(fruit);
-      }
-      return deckFruits.size === fruits.length && fruits.every(fruit => deckFruits.has(fruit));
+      const composition = fruitsOfCards([...deck.yojoDeckIds, ...deck.sweetDeckIds], id => cards.get(id)?.fruit);
+      return matchesDeckFruits(composition, fruitModes);
     });
     return filtered.sort((a, b) => {
       const result = sort.startsWith('name') ? collator.compare(a.name || t('無名のデッキ'), b.name || t('無名のデッキ'))
@@ -104,7 +100,7 @@ export default function SavedDeckGrid({ userId }: { userId: string }) {
         </legend>
         <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2', alignItems: 'center' })}>
           <button type="button" aria-pressed={fruits.length === 0} onClick={() => setFruits([])} className={button({ variant: fruits.length === 0 ? 'primary' : 'outline', size: 'sm' })}>{t('すべて')}</button>
-          {FRUIT_OPTIONS.map(fruit => <label key={fruit} className={css({
+          {deckFruitOptions.map(fruit => <label key={fruit} className={css({
             display: 'flex', alignItems: 'center', gap: '2', px: '3', py: '2', rounded: 'md', cursor: 'pointer', fontSize: 'sm',
             borderWidth: '1px', borderColor: 'gray.300', bg: 'white', color: 'gray.900',
             _dark: { borderColor: 'gray.600', bg: 'gray.800', color: 'gray.100' },

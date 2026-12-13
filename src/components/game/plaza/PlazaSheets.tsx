@@ -7,11 +7,14 @@ import { usePlaza } from './PlazaProvider';
 import CardDetail from '@/components/shared/card/CardDetail';
 import type { RoomRules, RoomView } from '@pplale/game-core/room';
 import { DECK_IMAGE_ASPECT } from '@/lib/deckImageLayout';
+import { deckNameIn } from '@/lib/game/deckSources';
 import type { DeckChoice } from '@/lib/game/deckSources';
 import { displayCards } from '@/lib/game/catalog';
+import { useDeckChoiceSearch } from '../DeckSelect';
 import { RulePicker } from '../RulePicker';
 import { PlayRulesPicker } from './PlayRulesPicker';
 import { DeckCardLayout } from '@/components/shared/deck/DeckCardLayout';
+import { DeckSearch } from '@/components/shared/deck/DeckSearch';
 import SavedDeckThumbnail from '@/components/deck/SavedDeckThumbnail';
 import { OrnateFrame } from '@/components/shared/ui/ornament/OrnateFrame';
 import { GameIcon } from '@/components/shared/ui/GameIcon';
@@ -27,27 +30,31 @@ export function DeckSheet({ choices, chosen, onChoose, onClose, signIn, loading,
   onMake?: () => void; onEdit?: (deckId: string) => void;
 }) {
   const { t, gameText } = useI18n();
-  const [preview, setPreview] = useState<DeckChoice | null>(null);
-  if (preview) return <DeckContentsSheet choice={preview} onClose={() => setPreview(null)} onAction={!preview.errors.length ? () => onChoose(preview.id) : undefined} actionLabel={t('このデッキにする')}
+  const { search, visibleChoices } = useDeckChoiceSearch(choices);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const preview = choices.find(choice => choice.id === previewId);
+  if (preview) return <DeckContentsSheet choice={preview} onClose={() => setPreviewId(null)} onAction={!preview.errors.length ? () => onChoose(preview.id) : undefined} actionLabel={t('このデッキにする')}
     onEdit={preview.source === 'saved' && onEdit ? () => onEdit(preview.id.slice('saved:'.length)) : undefined} />;
-  return <Sheet title={t('デッキをえらぶ')} onClose={onClose} wide>
-    <ul className={styles.deckGrid}>{choices.map(choice => {
+  const footer = <div className={styles.sheetFoot}>
+    {signIn && <button className={styles.softButton} onClick={signIn}>{t('ログインして保存したデッキを使う')}</button>}
+    {loading && <span className={styles.note}>{t('デッキを読み込み中…')}</span>}
+    {onMake ? <button className={styles.softButton} onClick={onMake}><GameIcon name="plus" />{t('つくる')}</button>
+      : <a className={styles.softButton} href="/build" target="_blank" rel="noopener noreferrer"><GameIcon name="pen" />{t('デッキを作る')}</a>}
+  </div>;
+  return <Sheet title={t('デッキをえらぶ')} onClose={onClose} wide className={styles.deckPicker} toolbar={<DeckSearch search={search} />} footer={footer}>
+    {!loading && visibleChoices.length === 0 && <p className={styles.note} role="status">{t('条件に合うデッキがありません')}</p>}
+    {visibleChoices.length > 0 && <ul className={styles.deckGrid}>{visibleChoices.map(choice => {
       const deck = choice.source === 'random' ? null : choice.deck(0);
+      const name = deckNameIn(choice.name, t);
       return <li key={choice.id}>
-        <OrnateFrame as="button" size="sm" className={styles.deckTile} aria-pressed={choice.id === chosen?.id} data-unusable={!!choice.errors.length || undefined} onClick={() => setPreview(choice)} title={choice.errors.map(gameText).join(' / ') || undefined}>
-          <div className={styles.deckTileArt} style={{ aspectRatio: DECK_IMAGE_ASPECT }}>{deck ? <SavedDeckThumbnail deck={{ id: choice.id, name: choice.name, updatedAt: null, yojoDeckIds: deck.yojo, sweetDeckIds: deck.sweet, playableCardId: deck.playable }} /> : <span className={styles.randomDeck}><GameIcon name="sparkle" /></span>}</div>
-          <b>{t(choice.name)}</b>
+        <OrnateFrame as="button" size="sm" className={styles.deckTile} aria-pressed={choice.id === chosen?.id} data-unusable={!!choice.errors.length || undefined} onClick={() => setPreviewId(choice.id)} title={choice.errors.map(gameText).join(' / ') || undefined}>
+          <div className={styles.deckTileArt} style={{ aspectRatio: DECK_IMAGE_ASPECT }}>{deck ? <SavedDeckThumbnail deck={{ id: choice.id, name, updatedAt: null, yojoDeckIds: deck.yojo, sweetDeckIds: deck.sweet, playableCardId: deck.playable }} /> : <span className={styles.randomDeck}><GameIcon name="sparkle" /></span>}</div>
+          <b>{name}</b>
           <small>{t(choice.errors.length ? 'このルールでは使えない' : choice.note)}</small>
           {choice.id === chosen?.id && <span className={styles.tileCheck}><GameIcon name="check" /></span>}
         </OrnateFrame>
       </li>;
-    })}</ul>
-    <div className={styles.sheetFoot}>
-      {signIn && <button className={styles.softButton} onClick={signIn}>{t('ログインして保存したデッキを使う')}</button>}
-      {loading && <span className={styles.note}>{t('デッキを読み込み中…')}</span>}
-      {onMake ? <button className={styles.softButton} onClick={onMake}><GameIcon name="plus" />{t('つくる')}</button>
-        : <a className={styles.softButton} href="/build" target="_blank" rel="noopener noreferrer"><GameIcon name="pen" />{t('デッキを作る')}</a>}
-    </div>
+    })}</ul>}
   </Sheet>;
 }
 
@@ -59,7 +66,7 @@ export function DeckContentsSheet({ choice, onClose, onAction, actionLabel, onEd
   const trigger = useRef<HTMLButtonElement | null>(null);
   const deck = choice.source === 'random' ? null : choice.deck(0);
   const card = expanded ? displayCards[expanded] : null;
-  return <><div style={{ display: 'contents' }} inert={!!card}><Sheet title={t(choice.name)} onClose={onClose} wide>
+  return <><div style={{ display: 'contents' }} inert={!!card}><Sheet title={deckNameIn(choice.name, t)} onClose={onClose} wide>
     {!deck && <p className={styles.note}>{t('おまかせデッキは、対戦の準備ができたときにカードが決まります。')}</p>}
     {deck && <DeckCardLayout deck={{ yojoDeckIds: deck.yojo, sweetDeckIds: deck.sweet, playableCardId: deck.playable }} label={t('デッキのカード')} imageOf={id => displayCards[id]?.imageUrl} nameOf={id => cardName(id, displayCards[id]?.name ?? id)} onCardClick={(id, event) => { trigger.current = event.currentTarget; setExpanded(id); }} />}
     {!!choice.errors.length && <p className={styles.note}>{choice.errors.map(gameText).join(' / ')}</p>}

@@ -34,8 +34,17 @@ test('the rule tiles decide which decks can be chosen, and the match keeps the r
   await expect(tile('grape')).toBeChecked();
   for (const fruit of ['melon', 'orange']) await expect(tile(fruit)).not.toBeChecked();
 
-  // いちご＋ぶどう with おまかせデッキ on both sides.
+  // The search narrows both lists without changing a deck already picked. Pick おまかせ on both sides.
+  const search = page.getByRole('searchbox', { name: 'デッキを探す' });
+  await search.fill('おまかせ');
+  for (const deck of await decks.all()) {
+    await expect(deck).toHaveValue('trial:strawberry');
+    await expect(deck.getByRole('option')).toHaveCount(1);
+  }
   for (const deck of await decks.all()) await deck.selectOption('random:deck');
+  await search.fill('見つからないデッキ');
+  await expect(page.getByRole('status').filter({ hasText: '条件に合うデッキがありません' })).toBeVisible();
+  for (const deck of await decks.all()) await expect(deck).toHaveValue('random:deck');
 
   // The match starts with two decks of the allowed fruits and keeps its rules (for the rematch).
   await page.getByRole('button', { name: /対戦をはじめる/ }).click();

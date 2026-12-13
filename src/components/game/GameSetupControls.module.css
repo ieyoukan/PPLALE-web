@@ -9,9 +9,15 @@
 .setupModes button:focus-visible, .deckTable select:focus-visible, .secondaryButton:focus-visible, .startButton:focus-visible { outline: 3px solid var(--brand-cocoa); outline-offset: 2px; }
 .setupModeLabel { flex: none; align-self: center; min-width: 4.5em; color: var(--brand-cocoa); font-size: 14px; font-weight: 700; }
 .setupRules { --pad: 16px 22px 12px; }
-.deckTable { --pad: 12px 18px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.deckTable label { display: grid; gap: 4px; min-width: 0; color: var(--brand-cocoa); font-size: 15px; }
+.deckTable { --pad: 12px 18px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.deckSearch { grid-column: 1 / -1; min-width: 0; }
+.emptyDecks { grid-column: 1 / -1; }
+.deckTable > label { display: grid; gap: 4px; min-width: 0; color: var(--brand-cocoa); font-size: 15px; }
 .deckTable select { display: block; width: 100%; min-width: 0; min-height: 40px; padding: 6px 8px; border: 1px solid var(--brand-pink-edge); border-radius: 6px; background: var(--brand-paper); color: var(--brand-cocoa-deep); font: inherit; font-size: 16px; }
+@container stage (min-width: 1420px) {
+  .deckTable { grid-template-columns: minmax(540px, 1.7fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
+  .deckSearch { grid-column: auto; }
+}
 /* Frameless: a short line of text that presses. */
 .secondaryButton { padding: 4px 10px; border: 0; border-radius: 6px; background: none; color: var(--brand-cocoa-deep); font-size: 13px; text-decoration: underline; cursor: pointer; }
 .secondaryButton:hover { background: var(--brand-blush); }

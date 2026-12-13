@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n/LocaleProvider';
 import styles from './Plaza.module.css';
 
 /** A framed card that rises over the table for one choice. Escape, the × and the backdrop close it; focus stays inside. */
-export function Sheet({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Sheet({ title, onClose, children, toolbar, footer, wide, className }: { title: string; onClose: () => void; children: ReactNode; toolbar?: ReactNode; footer?: ReactNode; wide?: boolean; className?: string }) {
   const { t } = useI18n();
   const panel = useRef<HTMLDivElement>(null), titleId = useId();
   useEffect(() => {
@@ -18,11 +18,12 @@ export function Sheet({ title, onClose, children, footer, wide }: { title: strin
   return <div className={styles.sheetBackdrop} onClick={onClose} onKeyDown={event => {
     if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
   }} data-plaza-sheet>
-    <OrnateFrame ref={panel} className={`${styles.sheet} ${wide ? styles.sheetWide : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={event => event.stopPropagation()}>
+    <OrnateFrame ref={panel} className={`${styles.sheet} ${wide ? styles.sheetWide : ''} ${className ?? ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={event => event.stopPropagation()}>
       <header className={styles.sheetHead}>
         <h2 id={titleId}>{title}</h2>
         <button type="button" className={styles.round} onClick={onClose} aria-label={t('閉じる')}><GameIcon name="close" /></button>
       </header>
+      {toolbar && <div className={styles.sheetToolbar}>{toolbar}</div>}
       <div className={styles.sheetBody}>{children}</div>
       {footer && <footer className={styles.sheetFooter}>{footer}</footer>}
     </OrnateFrame>

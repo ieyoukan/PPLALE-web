@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { seedGuestDecks } from './fixtures/guestDecks.mjs';
 
 const base = process.env.PPLALE_ROOM_TEST_URL;
 test.skip(!base, 'set PPLALE_ROOM_TEST_URL to a web app connected to a room server');
@@ -12,6 +14,8 @@ test('the seat opens deck thumbnails, previews a candidate and confirms it witho
   await page.getByRole('button', { name: 'この席にすわる' }).first().click();
   await page.getByRole('button', { name: /^デッキ:/ }).click();
   const list = page.getByRole('dialog', { name: 'デッキをえらぶ' });
+  const search = list.getByRole('searchbox', { name: 'デッキを探す' });
+  await search.fill('イチゴ');
   const trial = list.getByRole('button', { name: /いちごのおためしデッキ/ });
   await expect(trial).toHaveAttribute('aria-pressed', 'true');
   await expect(list.getByRole('img', { name: 'いちごのおためしデッキのデッキ画像' })).toBeVisible();
@@ -53,6 +57,9 @@ test('the seat opens deck thumbnails, previews a candidate and confirms it witho
   await expect(preview).toBeVisible();
   await preview.getByRole('button', { name: '閉じる', exact: true }).click();
   await expect(list).toBeVisible();
+  await expect(search).toHaveValue('イチゴ');
+  await expect(list.getByRole('button', { name: /おまかせデッキ/ })).toHaveCount(0);
+  await search.clear();
   await list.getByRole('button', { name: /おまかせデッキ/ }).click();
   const random = page.getByRole('dialog', { name: 'おまかせデッキ', exact: true });
   await expect(random).toContainText('対戦の準備ができたときにカードが決まります');
@@ -67,6 +74,66 @@ test('the seat opens deck thumbnails, previews a candidate and confirms it witho
   await expect(random).toBeVisible();
   await expect(random.getByRole('button', { name: 'このデッキにする' })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('a saved deck with three copies can be edited and played when the room removes the limit', async ({ page }) => {
+  test.setTimeout(90_000);
+  const trial = JSON.parse(readFileSync(new URL('../src/data/strawberryStableDeck.json', import.meta.url)));
+  const name = 'とここを三枚入れたデッキ';
+  const soda = 'ソーダを二枚入れたデッキ';
+  await seedGuestDecks(page, [
+    { ...trial, id: 'three', name, yojo: ['y_1', ...trial.yojo.slice(1)] },
+    { ...trial, id: 'soda', name: soda, sweet: ['s_0', 's_0', ...trial.sweet.slice(2)] },
+  ]);
+  await page.goto(`${base}/game/`);
+  await page.waitForURL(/\/game\/room\/\d{6}\/$/, { timeout: 30000 });
+  await page.getByRole('button', { name: 'この席にすわる' }).first().click();
+
+  const picker = page.getByRole('dialog', { name: 'デッキをえらぶ' });
+  const pick = deck => picker.getByRole('button').filter({ hasText: deck });
+  const preview = page.getByRole('dialog', { name, exact: true });
+  const choose = page.getByRole('button', { name: 'このデッキにする', exact: true });
+  const openPicker = () => page.getByRole('button', { name: /^デッキ:/ }).click();
+  await openPicker();
+  await expect(pick(name)).toHaveAttribute('data-unusable', 'true');
+  await pick(name).click();
+  await expect(preview).toContainText('とここ（いちご）は2枚までです');
+  await expect(choose).toHaveCount(0);
+  await preview.getByRole('button', { name: '閉じる', exact: true }).click();
+  await picker.getByRole('button', { name: '閉じる', exact: true }).click();
+
+  await page.getByRole('button', { name: 'ルール', exact: true }).click();
+  const rules = page.getByRole('dialog', { name: 'ルームを編集' });
+  await rules.getByRole('radio', { name: '制限なし', exact: true }).click();
+  await rules.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(rules).toBeHidden();
+  await openPicker();
+  await expect(pick(name)).not.toHaveAttribute('data-unusable', 'true');
+  await expect(pick(soda)).toHaveAttribute('data-unusable', 'true');
+  await pick(name).click();
+  await expect(choose).toBeEnabled();
+  await preview.getByRole('button', { name: '編集', exact: true }).click();
+  await page.getByRole('button', { name: '編成する', exact: true }).click();
+  const copies = page.locator('[data-drop=deck]').getByRole('button', { name: 'とここをぬく', exact: true });
+  await expect(copies).toHaveCount(3);
+  await copies.first().click();
+  await page.getByRole('region', { name: 'いちご', exact: true }).getByRole('button', { name: 'とここを入れる', exact: true }).click();
+  await expect(copies).toHaveCount(3);
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByRole('button', { name: `デッキ: ${name}`, exact: true })).toBeVisible();
+
+  // The CPU's picker shares the search and takes the same deck under these rules.
+  await page.getByRole('button', { name: '対戦相手をえらぶ', exact: true }).click();
+  await page.getByRole('button', { name: 'CPUと対戦', exact: true }).click();
+  await page.getByRole('button', { name: /^CPUのデッキをえらぶ/ }).click();
+  await picker.getByRole('searchbox', { name: 'デッキを探す' }).fill('とここを三枚');
+  await expect(pick(soda)).toHaveCount(0);
+  await pick(name).click();
+  await choose.click();
+  await page.getByRole('button', { name: 'このCPUを呼ぶ', exact: true }).click();
+  await expect(page.getByRole('button', { name: `CPUのデッキ: ${name}`, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'じゅんびOK!', exact: true }).click();
+  await expect(page.getByRole('group', { name: '先攻・後攻のダイス' })).toBeVisible({ timeout: 20000 });
 });
 
 test('the gallery shares the rotating card viewer, including tokens', async ({ page }) => {

@@ -1,0 +1,74 @@
+.search {
+  --search-control: 38px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.field {
+  position: relative;
+  flex: 1 1 140px;
+  min-width: min(140px, 100%);
+  max-width: 260px;
+  color: var(--brand-cocoa);
+}
+.field svg {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 16px;
+  pointer-events: none;
+}
+.field input {
+  display: block;
+  width: 100%;
+  min-height: var(--search-control);
+  padding: 0 10px 0 32px;
+  border: 1px solid var(--brand-pink-edge);
+  border-radius: var(--brand-control-radius);
+  background: var(--brand-paper);
+  color: var(--brand-cocoa-deep);
+  font: inherit;
+  font-size: 13px;
+  user-select: text;
+}
+.field input::placeholder { color: var(--brand-cocoa-soft); opacity: 1; }
+.fruits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.fruits button {
+  display: grid;
+  place-items: center;
+  min-height: var(--search-control);
+  border: 1px solid var(--brand-pink-edge);
+  border-radius: var(--brand-control-radius);
+  background: var(--brand-paper);
+  color: var(--brand-cocoa-deep);
+  cursor: pointer;
+}
+.fruits button:hover:not(:disabled) { background: var(--brand-cream); }
+.fruits button:disabled { border-color: var(--brand-control-edge); color: var(--brand-cocoa-soft); cursor: default; }
+.fruit, .clear { width: var(--search-control); padding: 0; }
+.fruit { position: relative; }
+.fruit img { display: block; object-fit: contain; }
+.fruits .fruit[data-fruit-mode=include] { background: var(--brand-sage-wash); border-color: var(--brand-leaf-deep); }
+.fruits .fruit[data-fruit-mode=exclude] { background: var(--brand-blush); border-color: var(--brand-cocoa); }
+.fruit[data-fruit-mode=exclude] img { opacity: .55; }
+.mark {
+  position: absolute;
+  inset-inline-end: 1px;
+  inset-block-end: 1px;
+  width: 17px;
+  height: 17px;
+  background: inherit;
+}
+.only { padding: 0 8px; font: inherit; font-size: 13px; }
+.fruits .only:enabled { background: var(--brand-vanilla-wash); border-color: var(--brand-cocoa); }
+.fruits .only:hover:enabled { background: var(--brand-vanilla); }
+.clear { font-size: 17px; }
+
+/* The stage scales down on phones. Keep the controls large enough to tap. */
+@media (max-height: 450px), (max-width: 450px) {
+  .search { --search-control: 48px; }
+  .fruit img { width: 28px; height: 28px; }
+}

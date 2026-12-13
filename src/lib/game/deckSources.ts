@@ -1,8 +1,9 @@
 // CPU戦とルームのデッキ候補を集約する。使用可否は共通ルールで判定し、使用できない理由も返す。
 import { deckRuleErrors, randomDeck } from '@pplale/game-core';
-import type { Deck, MatchRules } from '@pplale/game-core';
-import { demoDeck, gameCatalog } from './catalog';
-import type { SavedGameDeck } from './savedDecks';
+import type { Deck, Fruit, MatchRules } from '@pplale/game-core';
+import { demoDeck, fruitsOfDeck, gameCatalog } from './catalog';
+import { asGameDeck } from './deckStore';
+import type { StoredDeck } from './deckStore';
 import type { Translate } from './sessionStore';
 
 type DeckSourceId = 'trial' | 'random' | 'saved';
@@ -13,6 +14,8 @@ export interface DeckChoice {
   id: string;
   source: DeckSourceId;
   name: string;
+  /** Null for a deck whose cards are drawn up when the match starts. */
+  fruits: readonly Fruit[] | null;
   /** Shown beside the name: the size of the deck, or how it is made. */
   note: string;
   /** Why the rules do not allow it (empty when they do). */
@@ -22,8 +25,8 @@ export interface DeckChoice {
 }
 
 interface SourceContext {
-  /** The signed-in player's decks (savedDecks.ts); empty without a login. */
-  saved: SavedGameDeck[];
+  /** Saved decks on the player's account or in this browser. */
+  saved: StoredDeck[];
   /** Names the rules in the reasons: このルール, このルーム … */
   where?: string;
 }
@@ -34,8 +37,17 @@ interface DeckSource {
 }
 
 const size = (deck: Deck) => `${deck.yojo.length} / ${deck.sweet.length}`;
-const ready = (source: DeckSourceId, id: string, deck: Deck, rules: MatchRules, where?: string): DeckChoice =>
-  ({ id: `${source}:${id}`, source, name: deck.name, note: size(deck), errors: deckRuleErrors(deck, rules, gameCatalog, where), deck: () => deck });
+function ready(source: DeckSourceId, id: string, deck: Deck, rules: MatchRules, where?: string): DeckChoice {
+  return {
+    id: `${source}:${id}`,
+    source,
+    name: deck.name,
+    fruits: fruitsOfDeck(deck),
+    note: size(deck),
+    errors: deckRuleErrors(deck, rules, gameCatalog, where),
+    deck: () => deck,
+  };
+}
 
 /** In the order the selectors list them; the first usable one is chosen until the player picks another. */
 const deckSources: DeckSource[] = [
@@ -45,7 +57,7 @@ const deckSources: DeckSource[] = [
   {
     id: 'random',
     choices: rules => [{
-      id: 'random:deck', source: 'random', name: 'おまかせデッキ', note: 'ルールに合うカードからランダム',
+      id: 'random:deck', source: 'random', name: 'おまかせデッキ', fruits: null, note: 'ルールに合うカードからランダム',
       errors: randomDeck(rules, gameCatalog, 0) ? [] : ['このルールで使えるカードだけでは、デッキを作れません'],
       deck: seed => {
         const deck = randomDeck(rules, gameCatalog, seed);
@@ -54,8 +66,8 @@ const deckSources: DeckSource[] = [
       },
     }],
   },
-  // Decks built on the site and kept in the player's account.
-  { id: 'saved', choices: (rules, { saved, where }) => saved.map(({ id, deck }) => ready('saved', id, deck, rules, where)) },
+  { id: 'saved', choices: (rules, { saved, where }) => saved.map(deck =>
+    ready('saved', deck.id, asGameDeck({ ...deck, name: deck.name || '無名のデッキ' }), rules, where)) },
 ];
 
 /** The names the game itself gives decks (the player's own names are never translated). */

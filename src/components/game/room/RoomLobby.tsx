@@ -4,13 +4,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { DeckSearch } from '@/components/shared/deck/DeckSearch';
 import { useAuth } from '@/lib/auth';
 import { usableChoice } from '@/lib/game/deckSources';
 import { randomSeed } from '@/lib/game/match';
 import { describeRoomRules } from '@pplale/game-core/room';
 import type { RoomView } from '@pplale/game-core/room';
 import { BATTLE_PATH, DECKS_PATH, watchHref } from '@/lib/game/sessionStore';
-import { DeckSelect, UnusableDecks, useDeckChoices } from '../DeckSelect';
+import { DeckSelect, UnusableDecks, useDeckChoices, useDeckChoiceSearch } from '../DeckSelect';
 import { NameField, usePlayerName } from './PlayerNameField';
 import { RecruitmentButton } from '../social/RecruitmentButton';
 import { RoomShare } from './RoomShare';
@@ -63,6 +64,7 @@ function Waiting({ room, view }: { room: Room; view: RoomView }) {
   const [error, setError] = useState('');
   // The decks of every source, checked against this room's rules; the server checks the one sent again.
   const { choices, saved } = useDeckChoices(view.rules, 'このルーム');
+  const { search, visibleChoices } = useDeckChoiceSearch(choices);
   const chosen = usableChoice(choices, selected);
   const preparation = useRoomPreparation(chosen && chosen.source !== 'random' ? chosen.deck(0) : null, view.rules);
 
@@ -91,12 +93,14 @@ function Waiting({ room, view }: { room: Room; view: RoomView }) {
         <p>{t('「{deck}」で準備OK。', { deck: t(me.deck ?? '') })}{t(foe ? foe.ready ? 'まもなく始まります…' : '相手の準備を待っています。' : '相手が入るのを待っています。')}</p>
         <div className={styles.row}><button className={styles.secondary} disabled={busy} onClick={() => ask(room.send({ action: 'unready' }))}>{t('デッキを選びなおす')}</button></div>
       </> : <>
+        <DeckSearch search={search} />
+        {!saved.loading && visibleChoices.length === 0 && <p className={styles.note} role="status">{t('条件に合うデッキがありません')}</p>}
         <label className={styles.field}>{t('使うデッキ')}
-          <DeckSelect choices={choices} chosen={chosen} onChange={setSelected} />
+          <DeckSelect choices={visibleChoices} chosen={chosen} onChange={setSelected} />
         </label>
         {!user ? <div className={styles.row}><button className={styles.secondary} onClick={() => { signInWithGoogle().catch(() => setError('ログインできませんでした')); }}>{t('Googleでログインして保存済みデッキを使う')}</button></div>
           : <p className={styles.note}>{saved.loading ? t('デッキを読み込み中…') : t('{count}件の保存済みデッキ', { count: saved.decks.length })} · <Link href={DECKS_PATH}>{t('デッキを編集する')}</Link></p>}
-        <UnusableDecks choices={choices} className={styles.note} />
+        <UnusableDecks choices={visibleChoices} className={styles.note} />
         {/* A deck made on demand (おまかせ) is made when it is sent: choosing again makes another. */}
         <button className={styles.primary} disabled={busy || !chosen} onClick={() => { if (chosen) { const deck = chosen.deck(randomSeed()); ask(preparation.prepare().then(() => room.send({ action: 'ready', deck }))); } }}>{t(preparation.busy ? '対戦を準備中…' : 'このデッキで準備OK')}</button>
         <PreparationProgress progress={preparation.progress} />

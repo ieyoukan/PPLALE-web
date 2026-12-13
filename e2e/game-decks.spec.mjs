@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedGuestDecks } from './fixtures/guestDecks.mjs';
 
 // ランチパッドのデッキ管理：ゲストのデッキ作成・保存・すぐ使うポップアップ・確認、席からの作成、英語表示。
 const base = process.env.PPLALE_ROOM_TEST_URL;
@@ -78,43 +79,54 @@ test('the deck editor allows two copies of each fruit variant', async ({ page })
   await expect(page.locator('[data-drop=deck]').getByRole('button', { name: 'うゆちをぬく', exact: true })).toHaveCount(4);
 });
 
-test('saved decks can be searched and filtered by the fruit they contain', async ({ page }) => {
-  await page.addInitScript(() => {
-    const decks = [
-      { id: 'mixed', name: 'よくばりデッキ', yojo: ['y_0', 'y_31', 'y_65'], sweet: ['s_39'] },
-      { id: 'orange', name: 'ソーダのデッキ', yojo: [], sweet: ['s_39'] },
-      { id: 'strawberry', name: 'オレンジ気分', yojo: ['y_0'], sweet: [] },
-    ];
-    localStorage.setItem('localDecks', JSON.stringify(decks.map(({ id }) => ({ id }))));
-    for (const deck of decks) {
-      localStorage.setItem(`deck_${deck.id}_name`, deck.name);
-      localStorage.setItem(`deck_${deck.id}_yojo`, JSON.stringify(deck.yojo.map(id => ({ id }))));
-      localStorage.setItem(`deck_${deck.id}_sweet`, JSON.stringify(deck.sweet));
-    }
-  });
+test('saved decks can be searched by name, fruit inclusion, exclusion and exact composition', async ({ page }) => {
+  await seedGuestDecks(page, [
+    { id: 'mixed', name: 'よくばりデッキ', yojo: ['y_0', 'y_31', 'y_65'], sweet: ['s_39'] },
+    { id: 'orange', name: 'ソーダのデッキ', yojo: [], sweet: ['s_39'] },
+    { id: 'strawberry', name: 'オレンジ気分', yojo: ['y_0'], sweet: [] },
+  ]);
   await page.goto(`${base}/game/decks/`);
   const list = page.getByRole('region', { name: 'マイデッキ' });
   const group = list.getByRole('group', { name: 'フルーツで絞る' });
   const search = list.getByRole('searchbox', { name: 'デッキを探す' });
   const deck = name => list.getByRole('button', { name, exact: true });
-  const fruit = name => group.getByRole('button', { name, exact: true });
+  const strawberry = group.getByRole('button', { name: 'いちご', exact: true });
+  const grape = group.getByRole('button', { name: 'ぶどう', exact: true });
 
   await search.fill('オレンジ');
   await expect(deck('よくばりデッキ')).toBeVisible();
   await expect(deck('ソーダのデッキ')).toBeVisible();
   await expect(deck('オレンジ気分')).toHaveCount(0);
-  for (const name of ['いちご', 'ぶどう', 'めろん', 'おれんじ']) {
-    await fruit(name).click();
-    await expect(fruit(name)).toHaveAttribute('aria-pressed', 'true');
-  }
+  await search.clear();
+  await strawberry.click();
+  await expect(strawberry).toHaveAccessibleDescription('いちごを含む');
+  await expect(deck('オレンジ気分')).toBeVisible();
   await expect(deck('よくばりデッキ')).toBeVisible();
   await expect(deck('ソーダのデッキ')).toHaveCount(0);
+  await grape.click();
+  await expect(deck('よくばりデッキ')).toBeVisible();
+  await expect(deck('オレンジ気分')).toHaveCount(0);
+  await grape.click();
+  await expect(grape).toHaveAccessibleDescription('ぶどうを含まない');
+  await expect(deck('よくばりデッキ')).toHaveCount(0);
+  await expect(deck('オレンジ気分')).toBeVisible();
+  await grape.click();
+  await expect(grape).toHaveAccessibleDescription('ぶどうは指定なし');
+  await expect(deck('よくばりデッキ')).toBeVisible();
 
+  await group.getByRole('button', { name: '選んだフルーツだけ' }).click();
+  for (const name of ['ぶどう', 'めろん', 'おれんじ']) {
+    await expect(group.getByRole('button', { name, exact: true })).toHaveAccessibleDescription(`${name}を含まない`);
+  }
+  await expect(deck('オレンジ気分')).toBeVisible();
+  await expect(deck('よくばりデッキ')).toHaveCount(0);
+  await expect(deck('ソーダのデッキ')).toHaveCount(0);
   await search.fill('ソーダ');
   await expect(list.getByRole('status')).toHaveText('条件に合うデッキがありません');
   await expect(list.getByRole('button', { name: 'あたらしく作る' })).toBeVisible();
-  for (const name of ['いちご', 'ぶどう', 'めろん']) await fruit(name).click();
+  await group.getByRole('button', { name: 'フルーツの指定を解除' }).click();
   await expect(deck('ソーダのデッキ')).toBeVisible();
+  await expect(deck('オレンジ気分')).toHaveCount(0);
 });
 
 test('a deck made from the seat becomes the seat\'s deck', async ({ page }) => {
