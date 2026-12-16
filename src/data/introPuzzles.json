@@ -5,11 +5,11 @@
     "fruit": "intro",
     "code": "PPL1.eyJ2ZXJzaW9uIjoxLCJhY3RpdmUiOjAsImZpcnN0IjowLCJwbGF5ZXJzIjpbeyJwbGF5YWJsZSI6InBfMyIsInBvaW50cyI6MiwibWF4UG9pbnRzIjoxMiwidHVybnMiOjQsIm1heFBwIjo0LCJwcCI6NCwiZmllbGQiOltudWxsLG51bGwsbnVsbCx7ImlkIjoieV8xNCJ9XSwiaGFuZCI6WyJ5XzciLCJ5XzQiXSwibmFwIjpbXSwieW9qbyI6WyJ5XzE3Il0sInN3ZWV0IjpbInNfMTkiXSwic2tpbGxzIjpbMCwwLDAsMF19LHsicGxheWFibGUiOiJwXzAiLCJwb2ludHMiOjIsIm1heFBvaW50cyI6MTIsInR1cm5zIjozLCJtYXhQcCI6MywicHAiOjMsImZpZWxkIjpbbnVsbCxudWxsLHsiaWQiOiJ5XzAifSx7ImlkIjoieV84In1dLCJoYW5kIjpbInlfMjAiXSwibmFwIjpbXSwieW9qbyI6W10sInN3ZWV0IjpbXX1dLCJ0aXRsZSI6IuWFpemWgOKRoOWPrOWWmumFlOOBhCAvIOeqgeaSgyAvIOmYsuihmyJ9",
     "lesson": {
-      "title": "召喚酔いと突撃と防衛",
+      "title": "突撃と防衛",
       "paragraphs": [
-        "幼女は場に出たターンには基本的に行動できません。次の自分のターンから行動できます（召喚酔い）。",
+        "幼女は場に出たターンには基本的に行動できません。次の自分のターンから行動できます。",
         "ただし、突撃を持つ幼女は、場に出たターンから相手の幼女に攻撃できます。",
-        "ターン開始時に最初から場にいる幼女は召喚酔いが解けているため、相手のお菓子を食べたり、相手の幼女に攻撃したりできます。",
+        "ターン開始時に最初から場にいる幼女は行動できるため、相手のお菓子を食べたり、相手の幼女に攻撃したりできます。",
         "相手の場に防衛を持つ幼女がいるときは、防衛を持つ幼女にしか攻撃できません。",
         "相手の場に幼女がいても、防衛を持っていなければ、無視して相手のお菓子を食べに行けます。"
       ]
@@ -69,7 +69,7 @@
       "title": "貫通で相手の防衛を無視しよう",
       "paragraphs": [
         "貫通を持つ幼女は、相手の防衛を無視して、相手のお菓子や防衛を持たない幼女を攻撃できます。",
-        "貫通だけでは召喚酔いは解けません。場に出たターンに行動するには、突撃や早食いが別に必要です。"
+        "貫通だけでは、場に出たターンに行動できるようにはなりません。行動するには、突撃や早食いが別に必要です。"
       ]
     }
   }

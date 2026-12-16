@@ -31,8 +31,8 @@ test('room mission starts the lesson, saves a real clear and resumes after reloa
   await expect(progress).toHaveAttribute('value', '0');
   await page.screenshot({ path: info.outputPath('beginner-missions.png') });
   await page.getByRole('link', { name: /入門1/ }).click();
-  const lesson = page.getByRole('dialog', { name: '召喚酔いと突撃と防衛', exact: true });
-  await expect(lesson).toBeVisible(); await expect(lesson).toContainText('召喚酔い');
+  const lesson = page.getByRole('dialog', { name: '突撃と防衛', exact: true });
+  await expect(lesson).toBeVisible(); await expect(lesson).toContainText('場に出たターンには基本的に行動できません');
   await page.screenshot({ path: info.outputPath('intro-lesson.png') });
   await lesson.getByRole('button', { name: '挑戦する', exact: true }).click();
   await summon(page, 'c2'); await attack(page, 'c2', 'c8');

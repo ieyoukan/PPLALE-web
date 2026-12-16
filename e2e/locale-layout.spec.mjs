@@ -87,7 +87,7 @@ test('puzzle titles and turn-order labels stay within the same layout in English
   const layouts = [];
   for (const locale of ['ja', 'en']) {
     const title = await openInLanguage(page, baseURL, locale, '/game/puzzles/', {
-      ja: '入門①召喚酔い / 突撃 / 防衛', en: 'Basics 1: Summoning sickness / Charge / Defense',
+      ja: '入門①突撃 / 防衛', en: 'Basics 1: Charge / Defense',
     });
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     const puzzles = page.getByRole('tabpanel').locator('a[href*="/game/puzzle/"]');
