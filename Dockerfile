@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:26.12.1-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ COPY .env.production .env
 RUN --mount=type=cache,target=/app/.next/cache pnpm run build
 
 # 本番環境用のイメージ
-FROM node:26.12.1-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 
 WORKDIR /app
 

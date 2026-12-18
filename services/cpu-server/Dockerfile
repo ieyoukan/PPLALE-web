@@ -1,7 +1,7 @@
 # The CPU server. Build from the repository root (it needs the engine and the card data):
 #   docker build -f services/cpu-server/Dockerfile -t pplale-cpu-server .
 # Node runs the TypeScript sources directly, so there is no build step.
-FROM node:26.12.1-alpine
+FROM node:26.15.1-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
