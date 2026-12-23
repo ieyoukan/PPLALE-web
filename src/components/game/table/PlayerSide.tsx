@@ -49,7 +49,7 @@ export function PlayerSide({ side }: { side: Side }) {
     <Zone side={side} kind="nap" className={styles.napZone} />
     <Zone side={side} kind="exile" className={styles.exileZone} />
     <div className={styles.playableZone}>
-      <button className={styles.playableButton} onClick={() => board.setPanel(editing ? { type: 'editPlayer', side } : { type: 'skills', side })} aria-label={t(editing ? `${who}の設定` : `${who}のスキル`)}>
+      <button data-playable-side={side} className={styles.playableButton} onClick={() => board.setPanel(editing ? { type: 'editPlayer', side } : { type: 'skills', side })} aria-label={t(editing ? `${who}の設定` : `${who}のスキル`)}>
         <span key={front.switches} className={styles.playableCard} data-switched={front.switches > 0 || undefined}>
           <GameCard id={player.playable} sizes="90px" />
           {front.switches > 0 && <i className={styles.switchBurst} aria-hidden="true" />}

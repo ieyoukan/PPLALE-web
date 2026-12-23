@@ -237,7 +237,10 @@
 /* A flash of light bursts behind the number as it pops in. */
 .hitNumber::before { content: ''; position: absolute; inset: -18%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, #fff 0 22%, #ffd9f4 40%, #c58cf0cc 58%, #8b5fd400 72%); animation: hitFlash 1s ease-out both; }
 /* Damage from a unit's attack: a cream scuffle cloud instead of the flash. */
-.hitAttack::before { content: none; }
+.hitAttack::before, .hitNumber[data-icicle]::before { content: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hitNumber[data-icicle] { animation-delay: 280ms; animation-duration: 780ms; font-size: 58px; }
+}
 .hitBurst { position: absolute; inset: -14%; z-index: -1; width: 128%; height: 128%; overflow: visible; fill: #fffdeb; stroke: #fffdeb; stroke-width: 7; stroke-linejoin: round; filter: drop-shadow(0 0 0 #a88667) drop-shadow(0 3px 0 #a8866799); animation: hitBurst 1s ease-out both; }
 @keyframes hitBurst { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 12% { opacity: .72; transform: scale(1.2) rotate(8deg); } 24% { transform: scale(.96) rotate(-4deg); } 36%, 78% { opacity: .72; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(1.05); } }
 @keyframes hitNumber { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); } 22%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }

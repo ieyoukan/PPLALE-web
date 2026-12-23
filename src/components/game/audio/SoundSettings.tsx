@@ -1,6 +1,6 @@
 'use client';
 
-// 音量の設定：BGM・効果音・通知音を同じ形の行で並べる。ランチパッドの「音量」と設定画面で共用する。
+// 音量の設定：BGM・効果音・ボイス・通知音を同じ形の行で並べる。ランチパッドの「音量」と設定画面で共用する。
 // BGMの下に対戦の曲の選択（ランダムか1曲）を置く。
 import { useId } from 'react';
 import type { ReactNode } from 'react';
@@ -8,18 +8,23 @@ import { MATCH_TRACKS, gameAudio } from '@/lib/game/gameAudio';
 import { useI18n } from '@/i18n/LocaleProvider';
 import { GameIcon } from '@/components/shared/ui/GameIcon';
 import type { GameIconName } from '@/components/shared/ui/GameIcon';
-import { NotificationSoundToggle, useGameNotifications } from '../notifications/GameNotifications';
+import { NotificationSoundToggle, SoundToggle, useGameNotifications } from '../notifications/GameNotifications';
 import { useAudioVolume, useMatchMusicChoice } from './GameAudio';
 import styles from './SoundSettings.module.css';
 
 export function SoundSettings() {
   const [bgm, setBgm] = useAudioVolume('bgm'), [se, setSe] = useAudioVolume('se');
   const { locale, t } = useI18n();
+  const [voice, setVoice] = useAudioVolume('voice');
   const notices = useGameNotifications();
   return <div className={styles.sound}>
     <VolumeRow icon="music" label="BGM" volume={bgm} onChange={setBgm} />
     <MatchMusicRow />
     <VolumeRow icon="sparkle" label={t('効果音')} volume={se} onChange={setSe} onSettle={() => gameAudio().play('land')} />
+    <VolumeRow icon="chat" label={t('ボイス')} volume={voice} onChange={setVoice} onSettle={() => gameAudio().playShurei(1, true)}>
+      <SoundToggle compact label={t('ボイス')} enabled={voice > 0} toggle={() => gameAudio().toggleVoice()}
+        title={t(voice ? 'ボイスをOFFにする' : 'ボイスをONにする')} />
+    </VolumeRow>
     <VolumeRow icon="bell" label={t(locale === 'en' ? '通知' : '通知音')} volume={notices.enabled ? notices.volume : 0} onChange={notices.setVolume} onSettle={notices.preview} disabled={!notices.enabled}>
       <NotificationSoundToggle compact />
     </VolumeRow>

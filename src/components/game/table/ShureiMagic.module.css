@@ -1,0 +1,82 @@
+.layer {
+  position: fixed; inset: 0; overflow: hidden; z-index: 155; pointer-events: none;
+  --impact: 150ms;
+  /* Refracted light on the ice only. */
+  --ice-deep: hsl(from var(--brand-room-floor) calc(h - 15) 54% 49%);
+  --ice-mid: hsl(from var(--brand-room-floor) calc(h - 21) 76% 74%);
+  --ice-light: hsl(from var(--brand-room-floor-edge) calc(h - 23) 85% 92%);
+  fill: var(--brand-vanilla); stroke: var(--brand-paper); stroke-width: 2.5; stroke-linejoin: round;
+}
+@supports not (color: hsl(from white h s l)) {
+  .layer { --ice-deep: var(--brand-room-floor); --ice-mid: var(--brand-room-floor-edge); --ice-light: var(--brand-paper); }
+}
+.layer[data-spell="rain"] { --impact: 330ms; }
+.layer[data-spell="zero"] { --impact: var(--freeze); }
+.layer[data-spell="flare"] { --impact: 490ms; }
+.spot, .layer svg { position: absolute; }
+.spot { display: grid; place-items: center; width: 0; height: 0; }
+.layer svg { overflow: visible; }
+.spot > svg:first-child, .nova, .drop { filter: drop-shadow(0 1px 2px var(--brand-star-deep)); }
+.layer:is([data-spell="zero"], [data-spell="veil"], [data-spell="rain"]) .spot > svg:first-child,
+.layer .drop { filter: drop-shadow(0 1px 2px var(--ice-deep)); }
+.freeze .snow, .veil .snow { filter: drop-shadow(0 0 2px var(--ice-deep)); }
+.snow { fill: none; stroke-width: 4; stroke-linecap: round; }
+.cast { width: 105px; animation: bloom 1050ms ease-out both; }
+.moon { width: 76px; margin-left: -116px; animation: moon 1050ms ease-in-out var(--start) both; }
+.burst { margin-top: -112px; width: 76px; animation: bloom 740ms ease-out both; }
+.drop { width: 83px; animation: fall 520ms ease-in calc(var(--start) + var(--stagger) + var(--offset)) both; }
+.freeze { animation: frost var(--freeze) ease-out both; }
+.veil { animation: veil 1050ms ease-out both; }
+@keyframes veil {
+  0% { opacity: 0; clip-path: inset(0 0 100%); }
+  38%, 70% { opacity: 1; clip-path: inset(0); }
+  100% { opacity: 0; clip-path: inset(85% 0 0); }
+}
+.scatter, .gather {
+  animation: scatter 650ms ease-out calc(var(--start) + var(--impact) + var(--stagger) + var(--offset)) both;
+}
+.gather { animation-direction: reverse; animation-timing-function: ease-out; }
+.scatter:nth-child(even), .gather:nth-child(even) { fill: var(--brand-paper); stroke: var(--brand-peach); }
+.sky { position: absolute; inset: 0; background: var(--brand-room-night); animation: night 1150ms ease var(--start) both; }
+.sky svg { animation: bloom 750ms ease calc(var(--start) + var(--offset)) both; }
+.nova { width: 300px; left: calc(50% - 150px); top: calc(50% - 150px); animation: nova 990ms ease var(--start) both; }
+@keyframes bloom {
+  0% { opacity: 0; transform: scale(.25); }
+  24%, 55% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes scatter {
+  0% { opacity: 0; transform: scale(.2); }
+  30% { opacity: 1; }
+  70% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.1); }
+}
+@keyframes moon {
+  0% { opacity: 0; transform: translateY(0) scale(.35); }
+  30%, 56% { opacity: 1; transform: translateY(-58px); }
+  100% { opacity: 0; transform: scale(.2); }
+}
+@keyframes fall {
+  0% { opacity: 0; transform: translateY(-215px) scaleY(1.5); }
+  34% { opacity: 1; }
+  68% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: scale(.1); }
+}
+@keyframes frost {
+  0% { opacity: 0; transform: scale(.65); }
+  32%, 84% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+@keyframes night { 0%, 100% { opacity: 0; } 30%, 55% { opacity: .56; } }
+@keyframes nova {
+  0% { opacity: 0; transform: translateY(-300px) scale(.1); }
+  48% { opacity: 1; transform: scale(.8); }
+  65% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer .sky, .layer .scatter, .layer .gather, .layer .cast { display: none; }
+  .layer svg { animation: still 420ms linear var(--start) both; }
+  .layer .nova { width: 100px; top: calc(50% - 50px); left: calc(50% - 50px); }
+}
+@keyframes still { 0%, 100% { opacity: 0; } 20%, 70% { opacity: .9; } }

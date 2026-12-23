@@ -9,6 +9,7 @@ import { sideName, useBoardContext } from '../board/BoardContext';
 import { FlyingCard } from '../BoardPieces';
 import { aimPath } from '../board/useCardDrag';
 import { GameCard } from '../GameCard';
+import { ShureiMagic } from './ShureiMagic';
 import { TurnAnnouncement } from '../TurnAnnouncement';
 import styles from '../BoardEmulator.module.css';
 
@@ -44,14 +45,15 @@ export function HeldCard() {
 export function AnimationLayer() {
   const board = useBoardContext();
   const { t, gameText } = useI18n();
-  const { strike, flights, turnNotice, hits, pops, choiceNote } = board.animations;
+  const { spell, strike, flights, turnNotice, hits, pops, choiceNote } = board.animations;
   return <>
+    {spell && <ShureiMagic key={spell.id} effect={spell} />}
     {turnNotice && <TurnAnnouncement key={turnNotice.id} notice={turnNotice} />}
     {strike && <div className={styles.strikeLayer}>
       <div className={styles.strikeCard} style={{ left: strike.x, top: strike.y, width: strike.width, height: strike.height, '--strike-x': `${strike.dx}px`, '--strike-y': `${strike.dy}px` } as CSSProperties}><GameCard id={strike.cardId} /></div>
       <div className={styles.impact} style={{ left: strike.x + strike.dx + strike.width / 2, top: strike.y + strike.dy + strike.height / 2 }}>✦</div>
     </div>}
-    {hits.map(hit => <strong key={hit.id} className={`${styles.hitNumber} ${hit.kind === 'attack' ? styles.hitAttack : ''}`} style={{ left: hit.x, top: hit.y }} role="status" aria-label={t('{amount}ダメージ', { amount: hit.amount })}>
+    {hits.map(hit => <strong key={hit.id} data-icicle={hit.icicle} className={`${styles.hitNumber} ${hit.kind === 'attack' ? styles.hitAttack : ''}`} style={{ left: hit.x, top: hit.y }} role="status" aria-label={t('{amount}ダメージ', { amount: hit.amount })}>
       {hit.kind === 'attack' && <svg className={styles.hitBurst} viewBox="0 0 100 100" aria-hidden="true"><polygon points={SCUFFLE} /></svg>}
       {hit.amount}
     </strong>)}

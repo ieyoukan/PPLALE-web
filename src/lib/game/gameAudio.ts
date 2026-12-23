@@ -1,11 +1,13 @@
-// ゲームのBGMと効果音。1つのAudioContextで鳴らし、音量（BGM・効果音）はこの端末に保存する。
+// ゲームのBGM・効果音・ボイス。1つのAudioContextで鳴らし、音量はこの端末に保存する。
 // ブラウザは操作のあとでないと音を出せないため、最初のタップ・キー入力で始める。BGMは1つの<audio>で曲を
 // 切り替える（iOSは一度操作で鳴らした要素なら、あとから曲を替えても鳴らせる）。通知音は GameNotifications。
+
+import { SkillVoice } from './skillVoice';
 
 export type BgmScene = 'home' | 'match';
 /** land / hit / draw: the match. pop: the launchpad's guide, tapped (ピョコ). */
 export type SoundEffect = 'land' | 'hit' | 'draw' | 'pop';
-export type AudioChannel = 'bgm' | 'se';
+export type AudioChannel = 'bgm' | 'se' | 'voice';
 
 /** A piece of music: its file (without the format), and its title and version, shown faintly when it starts. */
 export interface BgmTrack { id: string; file: string; title: string; version: string }
@@ -33,8 +35,8 @@ export function bgmUrl(track: BgmTrack) {
 }
 /** A track that has just started: shown once (`at` tells two startings of the same track apart). */
 export interface NowPlaying { track: BgmTrack; at: number }
-const KEYS: Record<AudioChannel, string> = { bgm: 'pplale-bgm-volume-v1', se: 'pplale-se-volume-v1' };
-export const DEFAULT_VOLUMES: Record<AudioChannel, number> = { bgm: 0.3, se: 0.7 };
+const KEYS: Record<AudioChannel, string> = { bgm: 'pplale-bgm-volume-v1', se: 'pplale-se-volume-v1', voice: 'pplale-voice-volume-v1' };
+export const DEFAULT_VOLUMES: Record<AudioChannel, number> = { bgm: 0.3, se: 0.7, voice: 0.7 };
 /** The loudest the music and the effects get at 100% (the tracks are mastered loud; effects are short). */
 const BGM_LEVEL = 0.55, SE_LEVEL = 0.5;
 const FADE_OUT = 0.5, FADE_IN = 0.9;
@@ -58,6 +60,9 @@ class GameAudio {
   private context: AudioContext | null = null;
   private music: HTMLAudioElement | null = null;
   private musicGain: GainNode | null = null;
+  private voice?: SkillVoice;
+  private lastVoiceVolume?: number;
+  private hasShurei = false;
   private effects: GainNode | null = null;
   private playing: BgmTrack | null = null;
   private scene: BgmScene = 'home';
@@ -74,7 +79,7 @@ class GameAudio {
   private listeners = new Set<() => void>();
 
   volume(channel: AudioChannel) {
-    this.volumes ??= { bgm: stored('bgm'), se: stored('se') };
+    this.volumes ??= { bgm: stored('bgm'), se: stored('se'), voice: stored('voice') };
     return this.volumes[channel];
   }
 
@@ -82,7 +87,11 @@ class GameAudio {
   private changed() { this.listeners.forEach(listener => listener()); }
 
   setVolume(channel: AudioChannel, value: number) {
-    this.volume(channel);
+    const previous = this.volume(channel);
+    if (channel === 'voice' && previous > 0 && value === 0) {
+      this.lastVoiceVolume = previous;
+      try { localStorage.setItem('pplale-last-voice-volume', String(previous)); } catch { /* This visit only. */ }
+    }
     this.volumes![channel] = clamp(value);
     try { localStorage.setItem(KEYS[channel], String(this.volumes![channel])); } catch { /* This visit only. */ }
     const now = this.context?.currentTime ?? 0;
@@ -90,6 +99,10 @@ class GameAudio {
       this.musicGain?.gain.setTargetAtTime(this.volumes!.bgm * BGM_LEVEL, now, 0.05);
       // Silent music is not downloaded or played; turned up again, it starts.
       if (this.volumes!.bgm === 0) this.stopMusic(); else void this.apply();
+    } else if (channel === 'voice') {
+      this.voice?.output.gain.setTargetAtTime(this.volume('voice'), now, 0.02);
+      if (!this.volume('voice')) this.stopVoice();
+      else if (!previous && this.hasShurei) this.voice?.preload();
     } else this.effects?.gain.setTargetAtTime(this.volumes!.se * SE_LEVEL, now, 0.02);
     this.changed();
   }
@@ -137,7 +150,10 @@ class GameAudio {
         this.context = context;
         this.musicGain = context.createGain();
         this.musicGain.gain.value = this.volume('bgm') * BGM_LEVEL;
-        this.musicGain.connect(context.destination);
+        this.voice = new SkillVoice(context);
+        this.voice.output.gain.value = this.volume('voice');
+        this.musicGain.connect(this.voice.duck);
+        if (this.hasShurei && this.volume('voice')) this.voice.preload();
         this.effects = context.createGain();
         this.effects.gain.value = this.volume('se') * SE_LEVEL;
         this.effects.connect(context.destination);
@@ -163,8 +179,25 @@ class GameAudio {
   setVisible(visible: boolean) {
     if (!this.context) return;
     if (visible) { void this.context.resume().catch(() => {}); void this.apply(); }
-    else void this.context.suspend().catch(() => {});
+    else { this.stopVoice(); void this.context.suspend().catch(() => {}); }
   }
+
+  toggleVoice() {
+    let level = this.lastVoiceVolume;
+    try { level ??= Number(localStorage.getItem('pplale-last-voice-volume')); } catch { /* This visit only. */ }
+    this.setVolume('voice', this.volume('voice') ? 0 : (level && level > 0 ? level : DEFAULT_VOLUMES.voice));
+  }
+
+  prepareShurei(present: boolean) {
+    this.hasShurei = present;
+    if (present && this.volume('voice')) this.voice?.preload();
+  }
+
+  playShurei(index: number, preview = false) {
+    if (this.volume('voice') && !document.hidden) void this.voice?.play(index, preview);
+  }
+
+  stopVoice() { this.voice?.stop(); }
 
   play(effect: SoundEffect) {
     const context = this.context, output = this.effects;

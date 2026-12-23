@@ -17,6 +17,8 @@ import type { TurnNotice } from '../TurnAnnouncement';
 import { sideLabel } from './useGameSession';
 import type { Mode } from './useGameSession';
 import { useAnimationTiming } from './useAnimationTiming';
+import { shureiEffect } from './shureiEffect';
+import type { Cast, ShureiEffect } from './shureiEffect';
 import { stageRect } from '../stage/stageSpace';
 
 type Strike = { uid: string; cardId: string; x: number; y: number; dx: number; dy: number; width: number; height: number };
@@ -108,10 +110,12 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
   const [strike, setStrike] = useState<Strike | null>(null);
   const [turnNotice, setTurnNotice] = useState<TurnNotice | null>(null);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+  const cast = useRef<Cast | null>(null);
+  const [spell, setSpell] = useState<(ShureiEffect & { id: number }) | null>(null);
   const [ping, setPing] = useState<Ping | null>(null);
   const [order, setOrder] = useState<OrderNotice | null>(null);
   const [finale, setFinale] = useState<Finale>(null);
-  const [hits, setHits] = useState<Hit[]>([]);
+  const [hits, setHits] = useState<(Hit & { icicle?: boolean })[]>([]);
   const [effectRoll, setEffectRoll] = useState<EffectRoll | null>(null);
   const [choiceNote, setChoiceNote] = useState<ChoiceNote | null>(null);
   /** A fake wait after the viewer's attack (偽ラグ): nothing may be done meanwhile. */
@@ -134,6 +138,12 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
     const id = setTimeout(() => { timers.current.delete(id); callback(); }, delay);
     timers.current.add(id);
   }, []);
+
+  const hasShurei = game.players.some(p => p.playable === 'p_6' || p.reserve?.playable === 'p_6');
+  useEffect(() => {
+    gameAudio().prepareShurei(hasShurei);
+    return () => { gameAudio().prepareShurei(false); gameAudio().stopVoice(); };
+  }, [hasShurei]);
 
   // A fixed order (a room's rule) has no dice and no choice: say who goes first as the match opens,
   // once per match (its shuffled seed tells matches apart) and before anyone has drawn.
@@ -166,8 +176,10 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
     if (seen.hits.length) {
       if (!replaying) buzz(seen.hits);
       gameAudio().play('hit');
-      setHits(current => [...current, ...seen.hits]);
-      later(() => setHits(current => current.filter(hit => !seen.hits.includes(hit))), HIT_DURATION);
+      // The falling crystals replace the large flash behind each damage number.
+      const hits = cast.current?.index === 2 ? seen.hits.map(hit => ({ ...hit, icicle: true })) : seen.hits;
+      setHits(current => [...current, ...hits]);
+      later(() => setHits(current => current.filter(hit => !hits.includes(hit))), HIT_DURATION);
     }
     if (seen.pops.length) {
       setPops(current => [...current, ...seen.pops]);
@@ -236,11 +248,27 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
       setLagging(true);
       later(() => { setLagging(false); apply(); }, delay + fakeLag());
     };
+    // 自分の即時発動も相手のカットインもここで一度だけ。借りた技では本人の声を出さない。
+    const previousCast = cast.current;
+    cast.current = null;
+    if (command.type === 'skill' && game.players[command.actor].playable === 'p_6') {
+      cast.current = { actor: command.actor, index: command.index, at: performance.now() };
+      gameAudio().playShurei(command.index);
+    }
     // A spectator is shown either side's cards and choices like an opponent's.
     const opponent = command.actor !== view || cpuSides.includes(command.actor) || !!spectating;
     // Discarding うぃまる is an activation, including when the human uses it on the CPU's turn.
     const handReaction = command.type === 'choose' && game.pending?.task.op === 'eatResponse' && command.option !== 'skip';
     const announced = opponent || handReaction ? describe(game, command, cardId, language.current) : null;
+    const currentCast = cast.current ?? (command.type === 'choose' ? previousCast : null);
+    if (root && currentCast) {
+      const effect = shureiEffect(root, game, command, currentCast, captured, announced ? ANNOUNCE_HIT : 0, opponent ? PING_HIT : 0);
+      if (effect) {
+        const cue = { ...effect, id: ++choiceId };
+        setSpell(cue);
+        later(() => setSpell(current => current === cue ? null : current), effect.delay + effect.freeze + 1500);
+      }
+    }
     if (announced) {
       setAnnouncement(announced);
       later(apply, ANNOUNCE_HIT);
@@ -285,6 +313,9 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
   /** Loads, restores and undo jump without animating the difference. */
   const skipNext = useCallback(() => { enabled.current = false; }, []);
   const reset = useCallback(() => {
+    gameAudio().stopVoice();
+    cast.current = null;
+    setSpell(null);
     timers.current.forEach(clearTimeout);
     timers.current.clear();
     enabled.current = false;
@@ -305,7 +336,7 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
   const advanceFinale = useCallback(() => setFinale(current => current === 'set' ? 'verdict' : current === 'verdict' ? null : current), []);
 
   const blocking = !!strike || !!turnNotice || !!announcement || !!ping || !!order || !!effectRoll || !!choiceNote || lagging;
-  return { timing, flights, strike, turnNotice, announcement, ping, order, finale, hits, pops, effectRoll, choiceNote, advanceFinale,
+  return { timing, spell, flights, strike, turnNotice, announcement, ping, order, finale, hits, pops, effectRoll, choiceNote, advanceFinale,
     busy: flights.some(blocksPlay) || blocking,
     drawBlocked: flights.some(flight => blocksPlay(flight) && !isDraw(flight)) || blocking,
     run, skipNext, reset };

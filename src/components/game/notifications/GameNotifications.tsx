@@ -105,12 +105,19 @@ export const useGameNotifications = () => useContext(Context);
 export function NotificationSoundToggle({ compact = false }: { compact?: boolean }) {
   const { enabled, toggle } = useGameNotifications();
   const { t } = useI18n();
-  return <button type="button" className={`${styles.toggle} ${compact ? styles.compact : ''}`} aria-label={t('通知音')} aria-pressed={enabled}
-    title={t(enabled ? '通知音をOFFにする' : '通知音をONにする')} onClick={toggle}>
+  return <SoundToggle compact={compact} label={t('通知音')} enabled={enabled} toggle={toggle}
+    title={t(enabled ? '通知音をOFFにする' : '通知音をONにする')} />;
+}
+
+export function SoundToggle({ compact, label, enabled, toggle, title }: {
+  compact: boolean; label: string; enabled: boolean; toggle: () => void; title: string;
+}) {
+  return <button type="button" className={`${styles.toggle} ${compact ? styles.compact : ''}`} aria-label={label} aria-pressed={enabled}
+    title={title} onClick={toggle}>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M11 5 6 9H3v6h3l5 4z" />
       {enabled ? <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /> : <path d="m16 9 6 6m0-6-6 6" />}
-    </svg>{!compact && <span>{t('通知音')} {enabled ? 'ON' : 'OFF'}</span>}
+    </svg>{!compact && <span>{label} {enabled ? 'ON' : 'OFF'}</span>}
   </button>;
 }
 
