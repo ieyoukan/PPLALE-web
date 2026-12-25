@@ -132,7 +132,8 @@ test('a fake reaction wait does not delay sending a card or confirm its play in 
   await expect(preview).toBeVisible();await expect(preview).toBeDisabled();
   await expect(page.locator(`[data-hand="${uid}"][data-submitting]`)).toHaveCSS('visibility','hidden');
   const motion=await preview.locator('img').evaluate(element=>getComputedStyle(element).animationDuration);
-  expect(motion).toBe('0.32s');
+  // The preview uses the same landCard animation as the final placement.
+  expect(motion).toBe('0.46s');
   await preview.locator('img').evaluate(element=>{window.placementImage=element;});
   room.reply();
   await expect(page.locator(`[data-unit="${uid}"]`)).toHaveCount(0);
@@ -262,8 +263,12 @@ test('a real hidden hand reaction keeps the preview without confirming PP and ca
   await expect(page.locator(`[data-pending-play="${uid}"]`)).toBeVisible();
   await expect(page.locator(`[data-unit="${uid}"]`)).toHaveCount(0);
   await expect(page.getByRole('button',{name:/ターン\s*終了/})).toBeDisabled();
-  room.opponent({type:'choose',actor:1,option:bran});await page.clock.runFor(6000);
-  await expect(page.locator(`[data-pending-play="${uid}"]`)).toHaveCount(0);
+  room.opponent({type:'choose',actor:1,option:bran});
+  // The socket delivers on the real clock. Advance the presentation after the choice arrives too.
+  await expect.poll(async () => {
+    await page.clock.runFor(800);
+    return page.locator(`[data-pending-play="${uid}"]`).count();
+  }).toBe(0);
   await expect(page.locator(`[data-unit="${uid}"]`)).toHaveCount(0);
   await expect(page.locator(`[data-hand-list] [data-hand="${uid}"]`)).toHaveCount(0);
   expect(after.players[0].pp).toBe(initial.players[0].pp);

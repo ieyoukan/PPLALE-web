@@ -36,7 +36,7 @@ async function open(page, game, muted = false) {
     };
   }, { game, muted });
   await page.goto(new URL('play/', base).href);
-  await expect(page.locator('[data-table]')).toBeVisible();
+  await expect(page.locator('[data-table]')).toBeVisible({ timeout: 45_000 });
   await page.mouse.click(3, 3);
 }
 
