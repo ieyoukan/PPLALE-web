@@ -60,6 +60,9 @@ export function BoardTable({ session }: { session: BoardSession }) {
   // In a room the board is drawn hidden and the camera flies to it first: the music changes on arrival.
   useMatchMusic(!surface || surface.controlsReady);
   const { game, me, view, mode, paused, attacker, selected, drag, mulligan, ready, panel, error, replaying, remote, editing, animations, setup, puzzle, setPanel, setPaused, setAttacker } = board;
+  useEffect(() => {
+    if (game.phase === 'opening' && !remote?.watching) void import('./MulliganBoard').catch(() => {});
+  }, [game.phase, remote?.watching]);
   // The saved match is still loading (or missing, and the preparation page is opening).
   if (!ready) return <div data-readable className={styles.emulator} aria-busy="true" />;
   // An open drawer is closed from the corner button. An enlarged card and the skills are not: they
@@ -119,7 +122,7 @@ export function BoardTable({ session }: { session: BoardSession }) {
       {/* While the replacements are drawn the table itself is used: the decks glow and the hand shows. */}
       {mulligan.remaining > 0 && board.canControl(view) && <div className={styles.drawHint} role="status">{t('あと{n}枚、好きな山札から引く', { n: mulligan.remaining })}</div>}
       {/* Loading an overlay must never suspend the room's whole board. */}
-      {game.phase === 'mulligan' && !game.pending && mulligan.remaining === 0 && !remote?.watching && <Suspense fallback={null}><MulliganBoard key={view}
+      {mulligan.show && <Suspense fallback={null}><MulliganBoard key={view}
         cards={me.hand.map(uid => ({ uid, id: game.cards[uid].cardId, name: displayCards[game.cards[uid].cardId].name, deck: gameCatalog[game.cards[uid].cardId].type as DeckKind }))}
         selected={mulligan.selected} enabled={mulligan.enabled} confirmed={game.mulligan.confirmed[view]}
         onToggle={mulligan.toggle} onConfirm={mulligan.confirm} /></Suspense>}

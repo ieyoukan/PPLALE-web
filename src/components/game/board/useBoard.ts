@@ -121,7 +121,7 @@ export function useBoard(container: RefObject<HTMLDivElement | null>, session: B
   const pendingPlay = remote && game.revision === intentRevision && !error && submitted && submittedCard && gameCatalog[submittedCard.cardId]?.type === 'yojo'
     && game.players[view].hand.includes(submitted.uid) && slot !== undefined
     ? { uid: submitted.uid, cardId: submittedCard.cardId, side: view, slot } : null;
-  const previewing = !!pendingPlay;
+  const previewing = !!pendingPlay || !!animations.lift;
   const presented = remote?.presented, presentation = remote?.presentation;
   useLayoutEffect(() => {
     if (!presented || watching) return;
@@ -400,7 +400,10 @@ export function useBoard(container: RefObject<HTMLDivElement | null>, session: B
 
   // ── Mulligan ──
   const returning = me.hand.filter(uid => exchanges.includes(uid) && game.mulligan.eligible[view].includes(uid));
+  // Keep the landing target mounted until the last confirmed draw reaches the hand.
+  const dealing = animations.lift || flights.some(f => f.side === view && f.toZone === 'hand');
   const mulligan = {
+    show: game.phase === 'mulligan' && !game.pending && !watching && !game.openingRemaining[view] && !dealing,
     selected: returning,
     /** Replacements still to draw after giving cards back; each from either deck stack on the table. */
     remaining: game.phase === 'mulligan' && !game.mulligan.confirmed[view] ? game.openingRemaining[view] : 0,

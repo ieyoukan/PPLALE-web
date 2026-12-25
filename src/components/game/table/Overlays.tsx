@@ -4,6 +4,7 @@ import { costOf } from '@pplale/game-core';
 import type { CSSProperties } from 'react';
 import { gameCatalog } from '@/lib/game/catalog';
 import { useI18n } from '@/i18n/LocaleProvider';
+import { sleeveBackground } from '@/lib/game/sleeves';
 import { HAND_CARD_SIZES } from '@/lib/game/cardImages';
 import { sideName, useBoardContext } from '../board/BoardContext';
 import { FlyingCard } from '../BoardPieces';
@@ -45,7 +46,7 @@ export function HeldCard() {
 export function AnimationLayer() {
   const board = useBoardContext();
   const { t, gameText } = useI18n();
-  const { spell, strike, flights, turnNotice, hits, pops, choiceNote } = board.animations;
+  const { spell, lift, liftedCard, strike, flights, turnNotice, hits, pops, choiceNote } = board.animations;
   return <>
     {spell && <ShureiMagic key={spell.id} effect={spell} />}
     {turnNotice && <TurnAnnouncement key={turnNotice.id} notice={turnNotice} />}
@@ -59,6 +60,10 @@ export function AnimationLayer() {
     </strong>)}
     {pops.map(pop => <span key={pop.id} className={`${styles.pop} ${popTones[pop.tone]}`} style={{ left: pop.x, top: pop.y }}>{gameText(pop.text)}</span>)}
     {choiceNote && <div key={choiceNote.id} className={styles.choiceNote} role="status">{t('{name}：{text}', { name: t(sideName(board, choiceNote.side)), text: gameText(choiceNote.label) })}</div>}
-    <div className={styles.flightLayer}>{flights.map(flight => <FlyingCard key={flight.id} flight={flight} sleeve={board.sleeves[flight.side]} />)}</div>
+    <div className={styles.flightLayer}>
+      {lift && <div ref={liftedCard} data-draw-lift={lift.deck} className={styles.drawLift} aria-hidden="true"
+        style={{ left: lift.x, top: lift.y, width: lift.width, height: lift.height, '--sleeve-image': sleeveBackground(board.sleeves[board.view]) } as CSSProperties} />}
+      {flights.map(flight => <FlyingCard key={flight.id} flight={flight} sleeve={board.sleeves[flight.side]} />)}
+    </div>
   </>;
 }

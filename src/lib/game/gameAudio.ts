@@ -25,12 +25,18 @@ export type MatchMusicChoice = 'random' | string;
 const CHOICE_KEY = 'pplale-match-bgm-v1';
 
 /**
- * The music files: Opus in WebM (40 kbps), or HE-AAC (48 kbps) where Opus cannot be played (older Safari).
+ * The music files: Opus in WebM (40 kbps), or HE-AAC (48 kbps) on WebKit and browsers without Opus.
  * Made from the original MP3 (128 kbps) with ffmpeg; the commands are in docs/game-design.md.
  */
 let format: '.webm' | '.m4a' | null = null;
 export function bgmUrl(track: BgmTrack) {
-  format ??= new Audio().canPlayType('audio/webm; codecs="opus"') ? '.webm' : '.m4a';
+  if (!format) {
+    // WebKit can report Opus support while the playing WebM feeds silence into Web Audio.
+    const audio = new Audio();
+    const apple = navigator.vendor.startsWith('Apple') || /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const preferAac = apple && audio.canPlayType('audio/mp4; codecs="mp4a.40.5"');
+    format = !preferAac && audio.canPlayType('audio/webm; codecs="opus"') ? '.webm' : '.m4a';
+  }
   return track.file + format;
 }
 /** A track that has just started: shown once (`at` tells two startings of the same track apart). */
@@ -38,7 +44,7 @@ export interface NowPlaying { track: BgmTrack; at: number }
 const KEYS: Record<AudioChannel, string> = { bgm: 'pplale-bgm-volume-v1', se: 'pplale-se-volume-v1', voice: 'pplale-voice-volume-v1' };
 export const DEFAULT_VOLUMES: Record<AudioChannel, number> = { bgm: 0.3, se: 0.7, voice: 0.7 };
 /** The loudest the music and the effects get at 100% (the tracks are mastered loud; effects are short). */
-const BGM_LEVEL = 0.55, SE_LEVEL = 0.5;
+const BGM_LEVEL = 0.33, SE_LEVEL = 0.5;
 const FADE_OUT = 0.5, FADE_IN = 0.9;
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -59,6 +65,8 @@ function storedChoice(): MatchMusicChoice {
 class GameAudio {
   private context: AudioContext | null = null;
   private music: HTMLAudioElement | null = null;
+  // Track fades must never overwrite volume changes made while a song is fading in.
+  private musicFade: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private voice?: SkillVoice;
   private lastVoiceVolume?: number;
@@ -152,7 +160,8 @@ class GameAudio {
         this.musicGain.gain.value = this.volume('bgm') * BGM_LEVEL;
         this.voice = new SkillVoice(context);
         this.voice.output.gain.value = this.volume('voice');
-        this.musicGain.connect(this.voice.duck);
+        this.musicFade = context.createGain();
+        this.musicGain.connect(this.musicFade).connect(this.voice.duck);
         if (this.hasShurei && this.volume('voice')) this.voice.preload();
         this.effects = context.createGain();
         this.effects.gain.value = this.volume('se') * SE_LEVEL;
@@ -208,6 +217,7 @@ class GameAudio {
   private stopMusic() {
     const music = this.music;
     if (!music || !this.playing) return;
+    ++this.switching;
     this.positions[this.playing.id] = music.currentTime;
     music.pause();
     this.playing = null;
@@ -218,12 +228,11 @@ class GameAudio {
    * from the top). A track newly put on announces itself once it really plays (not when the browser blocks it).
    */
   private async apply() {
-    const context = this.context, music = this.music, gain = this.musicGain;
+    const context = this.context, music = this.music, gain = this.musicFade;
     if (!context || !music || !gain || context.state === 'closed' || document.hidden || this.volume('bgm') === 0) return;
     const track = this.scene === 'match' && this.matchTrack ? this.matchTrack : HOME_TRACK;
     if (this.playing === track && !music.paused) return;
     const turn = ++this.switching;
-    const level = this.volume('bgm') * BGM_LEVEL;
     if (this.playing && this.playing !== track && !music.paused) {
       gain.gain.cancelScheduledValues(context.currentTime);
       gain.gain.setValueAtTime(gain.gain.value, context.currentTime);
@@ -241,7 +250,7 @@ class GameAudio {
     this.playing = track;
     gain.gain.cancelScheduledValues(context.currentTime);
     gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(level, context.currentTime + FADE_IN);
+    gain.gain.linearRampToValueAtTime(1, context.currentTime + FADE_IN);
     try {
       await music.play();
       if (fresh && turn === this.switching) { this.started = { track, at: Date.now() }; this.changed(); }

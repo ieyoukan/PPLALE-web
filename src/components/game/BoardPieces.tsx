@@ -114,12 +114,15 @@ export interface DrawFlight {
   toZone: Zone | null;
   /** 山札から手札へのドローだけは、移動中も次の1枚を引ける。 */
   fromZone: Zone;
+  /** Starts at the already lifted sleeve, without the usual initial offset. */
+  lifted?: boolean;
 }
 const looks = { down: styles.lookDown, up: styles.lookUp, reveal: styles.lookReveal, hide: styles.lookHide } as const;
 export function FlyingCard({ flight, sleeve }: { flight: DrawFlight; sleeve?: string }) {
   const { from, to, look, spin, delay, cardId } = flight;
   const css = {
     left: from.x, top: from.y, width: from.width, height: from.height,
+    '--fly-start': flight.lifted ? '0px' : '-6px',
     '--fly-x': `${to.x - from.x}px`, '--fly-y': `${to.y - from.y}px`,
     '--fly-scale-x': to.width / from.width, '--fly-scale-y': to.height / from.height,
     '--spin-start': `${spin[0]}deg`, '--spin-end': `${spin[1]}deg`, '--fly-delay': `${delay}ms`,

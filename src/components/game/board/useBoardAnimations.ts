@@ -106,6 +106,9 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
   const { draw: DRAW_DURATION, rest: FLIGHT_REST, strikeHit: STRIKE_HIT, strike: STRIKE_DURATION,
     announceHit: ANNOUNCE_HIT, announce: ANNOUNCE_DURATION, pingHit: PING_HIT, ping: PING_DURATION,
     choiceHit: CHOICE_HIT, choice: CHOICE_DURATION } = timing;
+  // Only the sleeve moves before the server confirms a draw. Keep it across the other seat's opening draws.
+  const [lift, setLift] = useState<(Rect & { deck: 'yojo' | 'sweet' }) | null>(null);
+  const liftedCard = useRef<HTMLDivElement>(null);
   const [flights, setFlights] = useState<DrawFlight[]>([]);
   const [strike, setStrike] = useState<Strike | null>(null);
   const [turnNotice, setTurnNotice] = useState<TurnNotice | null>(null);
@@ -166,6 +169,14 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
       before: old, after: shown, view, open: mode === 'watch' || !!spectating, byAttack: lastCommand.current === 'attack', t: language.current.t,
       rect: (spot, when) => when === 'before' ? rectsBefore.current.get(spotKey(spot)) : liveRect(root, spot),
     });
+    if (lift && old.players[view][lift.deck].length !== shown.players[view][lift.deck].length) {
+      const flight = seen.flights.find(f => f.side === view && f.fromZone === lift.deck && f.toZone === 'hand');
+      if (flight && liftedCard.current) {
+        flight.from = rectOf(liftedCard.current);
+        flight.lifted = true;
+      }
+      setLift(null);
+    }
     // A card rolled a die in this command: throw it, then hold the result for a moment.
     if (seen.roll) {
       const roll = { id: shown.revision, side: seen.roll.side, value: seen.roll.value, cardId: seen.roll.cardId, rolling: true };
@@ -224,7 +235,7 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
       if (next.length) later(announce, Math.max(...next.map(f => f.delay)) + DRAW_DURATION);
       else announce();
     }
-  }, [shown, view, mode, replaying, container, later, spectating, DRAW_DURATION, FLIGHT_REST]);
+  }, [shown, view, mode, replaying, container, later, spectating, lift, DRAW_DURATION, FLIGHT_REST]);
 
   /**
    * Runs `commit` (applying the command) with its animation: attacks lunge first; cards, skills and
@@ -235,6 +246,14 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
     const root = container.current;
     // Capture before submitting: a room's request now travels during this presentation.
     const captured = captureRects(root);
+    if (root && mode === 'room' && !spectating && !replaying && command.actor === view) {
+      const deck = command.type === 'openingDraw' ? command.deck
+        : command.type === 'choose' && game.pending?.task.op === 'draw' ? command.option : null;
+      if (deck === 'yojo' || deck === 'sweet') {
+        const top = root.querySelector(`[data-deck="${view}-${deck}"] [data-stack] > :last-child`);
+        if (top && game.players[view][deck].length) setLift({ deck, ...rectOf(top) });
+      }
+    }
     // The answer to a hand reaction finishes the command that asked for it (an attack stays an attack).
     const answer = command.type === 'choose' && handReactionOps.includes(game.pending?.task.op ?? '');
     const apply = () => {
@@ -319,6 +338,7 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
     timers.current.forEach(clearTimeout);
     timers.current.clear();
     enabled.current = false;
+    setLift(null);
     setFlights([]);
     setStrike(null);
     setTurnNotice(null);
@@ -336,7 +356,7 @@ export function useBoardAnimations({ game, shown, view, mode, cpuSides, replayin
   const advanceFinale = useCallback(() => setFinale(current => current === 'set' ? 'verdict' : current === 'verdict' ? null : current), []);
 
   const blocking = !!strike || !!turnNotice || !!announcement || !!ping || !!order || !!effectRoll || !!choiceNote || lagging;
-  return { timing, spell, flights, strike, turnNotice, announcement, ping, order, finale, hits, pops, effectRoll, choiceNote, advanceFinale,
+  return { timing, spell, lift, liftedCard, flights, strike, turnNotice, announcement, ping, order, finale, hits, pops, effectRoll, choiceNote, advanceFinale,
     busy: flights.some(blocksPlay) || blocking,
     drawBlocked: flights.some(flight => blocksPlay(flight) && !isDraw(flight)) || blocking,
     run, skipNext, reset };

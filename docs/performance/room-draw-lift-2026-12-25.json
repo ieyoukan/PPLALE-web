@@ -1,0 +1,78 @@
+{
+  "environment": "Next dev, Chrome, 1280x720, mocked room WebSocket",
+  "frameColumns": [
+    "msSinceClick",
+    "element",
+    "topPx",
+    "animationDuration"
+  ],
+  "reply": "ms before calling the mock reply",
+  "measurements": [
+    {
+      "reply": 196.8,
+      "first": [
+        59,
+        "lift",
+        546.97,
+        "1.1s"
+      ],
+      "lastLift": [
+        225,
+        "lift",
+        528.3,
+        "1.1s"
+      ],
+      "firstFlight": [
+        297,
+        "flight",
+        528.3,
+        "0.8s"
+      ],
+      "frames": 72
+    },
+    {
+      "reply": 385,
+      "first": [
+        24,
+        "lift",
+        554.47,
+        "1.1s"
+      ],
+      "lastLift": [
+        409,
+        "lift",
+        528.97,
+        "1.1s"
+      ],
+      "firstFlight": [
+        467,
+        "flight",
+        528.97,
+        "0.8s"
+      ],
+      "frames": 84
+    },
+    {
+      "reply": 852.6,
+      "first": [
+        28,
+        "lift",
+        555.56,
+        "1.1s"
+      ],
+      "lastLift": [
+        887,
+        "lift",
+        525.91,
+        "1.1s"
+      ],
+      "firstFlight": [
+        962,
+        "flight",
+        525.91,
+        "0.8s"
+      ],
+      "frames": 112
+    }
+  ]
+}

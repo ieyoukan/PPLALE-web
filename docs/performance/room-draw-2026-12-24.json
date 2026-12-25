@@ -1,0 +1,2432 @@
+{
+  "sharedBeforeProbe": {
+    "capturedAt": "2026-12-24T11:22:13Z",
+    "performance": {
+      "capacity": 2048,
+      "retentionHours": 24,
+      "scope": "shared",
+      "summary": {
+        "samples": 914,
+        "measured": 914,
+        "background": 0,
+        "outcomes": {
+          "ok": 914,
+          "rejected": 0,
+          "timeout": 0,
+          "disconnected": 0,
+          "unpresented": 0
+        },
+        "milliseconds": {
+          "inputToSend": {
+            "count": 914,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 14
+          },
+          "roundTrip": {
+            "count": 914,
+            "p50": 119.3,
+            "p95": 206,
+            "max": 1472
+          },
+          "sendToView": {
+            "count": 914,
+            "p50": 118.6,
+            "p95": 205,
+            "max": 1472
+          },
+          "viewToPaint": {
+            "count": 914,
+            "p50": 35.8,
+            "p95": 1355.7,
+            "max": 4865.6
+          },
+          "inputToPaint": {
+            "count": 914,
+            "p50": 172,
+            "p95": 1508,
+            "max": 4954.1
+          }
+        },
+        "server": {
+          "queue": {
+            "count": 914,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 1.7
+          },
+          "read": {
+            "count": 914,
+            "p50": 7.7,
+            "p95": 14.6,
+            "max": 778.2
+          },
+          "apply": {
+            "count": 914,
+            "p50": 1,
+            "p95": 4.3,
+            "max": 13.2
+          },
+          "store": {
+            "count": 914,
+            "p50": 30.8,
+            "p95": 58,
+            "max": 1329.7
+          },
+          "presence": {
+            "count": 914,
+            "p50": 0.4,
+            "p95": 2.1,
+            "max": 13.2
+          },
+          "deliver": {
+            "count": 914,
+            "p50": 1.2,
+            "p95": 4.3,
+            "max": 27.2
+          },
+          "publish": {
+            "count": 914,
+            "p50": 1.4,
+            "p95": 4.6,
+            "max": 28.5
+          },
+          "total": {
+            "count": 914,
+            "p50": 44.2,
+            "p95": 79.5,
+            "max": 1341.2
+          }
+        }
+      },
+      "byKind": {
+        "roll": {
+          "samples": 15,
+          "measured": 15,
+          "background": 0,
+          "outcomes": {
+            "ok": 15,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 15,
+              "p50": 0.7,
+              "p95": 2,
+              "max": 2
+            },
+            "roundTrip": {
+              "count": 15,
+              "p50": 96.9,
+              "p95": 202,
+              "max": 202
+            },
+            "sendToView": {
+              "count": 15,
+              "p50": 94.4,
+              "p95": 201,
+              "max": 201
+            },
+            "viewToPaint": {
+              "count": 15,
+              "p50": 835,
+              "p95": 1092.4,
+              "max": 1092.4
+            },
+            "inputToPaint": {
+              "count": 15,
+              "p50": 929,
+              "p95": 1213.4,
+              "max": 1213.4
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 15,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 0.1
+            },
+            "read": {
+              "count": 15,
+              "p50": 6.4,
+              "p95": 11.6,
+              "max": 11.6
+            },
+            "apply": {
+              "count": 15,
+              "p50": 0.5,
+              "p95": 1.6,
+              "max": 1.6
+            },
+            "store": {
+              "count": 15,
+              "p50": 30,
+              "p95": 45.7,
+              "max": 45.7
+            },
+            "presence": {
+              "count": 15,
+              "p50": 0.4,
+              "p95": 2.4,
+              "max": 2.4
+            },
+            "deliver": {
+              "count": 15,
+              "p50": 1.3,
+              "p95": 7.8,
+              "max": 7.8
+            },
+            "publish": {
+              "count": 15,
+              "p50": 1.2,
+              "p95": 2.8,
+              "max": 2.8
+            },
+            "total": {
+              "count": 15,
+              "p50": 42.3,
+              "p95": 59.7,
+              "max": 59.7
+            }
+          }
+        },
+        "initiative": {
+          "samples": 6,
+          "measured": 6,
+          "background": 0,
+          "outcomes": {
+            "ok": 6,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 6,
+              "p50": 0.3,
+              "p95": 1,
+              "max": 1
+            },
+            "roundTrip": {
+              "count": 6,
+              "p50": 91.1,
+              "p95": 173,
+              "max": 173
+            },
+            "sendToView": {
+              "count": 6,
+              "p50": 91.1,
+              "p95": 172,
+              "max": 172
+            },
+            "viewToPaint": {
+              "count": 6,
+              "p50": 59.6,
+              "p95": 217.3,
+              "max": 217.3
+            },
+            "inputToPaint": {
+              "count": 6,
+              "p50": 186.4,
+              "p95": 314.7,
+              "max": 314.7
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 6,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 0.1
+            },
+            "read": {
+              "count": 6,
+              "p50": 7.3,
+              "p95": 9.3,
+              "max": 9.3
+            },
+            "apply": {
+              "count": 6,
+              "p50": 0.5,
+              "p95": 2.1,
+              "max": 2.1
+            },
+            "store": {
+              "count": 6,
+              "p50": 29.7,
+              "p95": 41.3,
+              "max": 41.3
+            },
+            "presence": {
+              "count": 6,
+              "p50": 0.3,
+              "p95": 1.8,
+              "max": 1.8
+            },
+            "deliver": {
+              "count": 6,
+              "p50": 1,
+              "p95": 1.9,
+              "max": 1.9
+            },
+            "publish": {
+              "count": 6,
+              "p50": 1.2,
+              "p95": 2.6,
+              "max": 2.6
+            },
+            "total": {
+              "count": 6,
+              "p50": 41.3,
+              "p95": 48.9,
+              "max": 48.9
+            }
+          }
+        },
+        "openingDraw": {
+          "samples": 69,
+          "measured": 69,
+          "background": 0,
+          "outcomes": {
+            "ok": 69,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 69,
+              "p50": 0.3,
+              "p95": 1,
+              "max": 2
+            },
+            "roundTrip": {
+              "count": 69,
+              "p50": 104.3,
+              "p95": 206,
+              "max": 210
+            },
+            "sendToView": {
+              "count": 69,
+              "p50": 104.2,
+              "p95": 205,
+              "max": 210
+            },
+            "viewToPaint": {
+              "count": 69,
+              "p50": 31,
+              "p95": 92.6,
+              "max": 172.2
+            },
+            "inputToPaint": {
+              "count": 69,
+              "p50": 156,
+              "p95": 259,
+              "max": 280
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 69,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 0.9
+            },
+            "read": {
+              "count": 69,
+              "p50": 7,
+              "p95": 16.2,
+              "max": 18.4
+            },
+            "apply": {
+              "count": 69,
+              "p50": 0.2,
+              "p95": 1,
+              "max": 6.8
+            },
+            "store": {
+              "count": 69,
+              "p50": 26.8,
+              "p95": 47.9,
+              "max": 66.5
+            },
+            "presence": {
+              "count": 69,
+              "p50": 0.4,
+              "p95": 2.1,
+              "max": 4
+            },
+            "deliver": {
+              "count": 69,
+              "p50": 0.9,
+              "p95": 2.8,
+              "max": 3.3
+            },
+            "publish": {
+              "count": 69,
+              "p50": 1.1,
+              "p95": 4.1,
+              "max": 10.2
+            },
+            "total": {
+              "count": 69,
+              "p50": 38.4,
+              "p95": 66.5,
+              "max": 91
+            }
+          }
+        },
+        "mulligan": {
+          "samples": 8,
+          "measured": 8,
+          "background": 0,
+          "outcomes": {
+            "ok": 8,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 8,
+              "p50": 0.3,
+              "p95": 1,
+              "max": 1
+            },
+            "roundTrip": {
+              "count": 8,
+              "p50": 97,
+              "p95": 209,
+              "max": 209
+            },
+            "sendToView": {
+              "count": 8,
+              "p50": 97,
+              "p95": 209,
+              "max": 209
+            },
+            "viewToPaint": {
+              "count": 8,
+              "p50": 27,
+              "p95": 30,
+              "max": 30
+            },
+            "inputToPaint": {
+              "count": 8,
+              "p50": 125,
+              "p95": 236,
+              "max": 236
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 8,
+              "p50": 0.1,
+              "p95": 0.1,
+              "max": 0.1
+            },
+            "read": {
+              "count": 8,
+              "p50": 7.8,
+              "p95": 10.7,
+              "max": 10.7
+            },
+            "apply": {
+              "count": 8,
+              "p50": 0.5,
+              "p95": 1.2,
+              "max": 1.2
+            },
+            "store": {
+              "count": 8,
+              "p50": 26.1,
+              "p95": 40.8,
+              "max": 40.8
+            },
+            "presence": {
+              "count": 8,
+              "p50": 0.2,
+              "p95": 0.6,
+              "max": 0.6
+            },
+            "deliver": {
+              "count": 8,
+              "p50": 0.9,
+              "p95": 1.4,
+              "max": 1.4
+            },
+            "publish": {
+              "count": 8,
+              "p50": 0.9,
+              "p95": 1.8,
+              "max": 1.8
+            },
+            "total": {
+              "count": 8,
+              "p50": 39,
+              "p95": 54.8,
+              "max": 54.8
+            }
+          }
+        },
+        "keep": {
+          "samples": 6,
+          "measured": 6,
+          "background": 0,
+          "outcomes": {
+            "ok": 6,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 6,
+              "p50": 0.2,
+              "p95": 0.8,
+              "max": 0.8
+            },
+            "roundTrip": {
+              "count": 6,
+              "p50": 103,
+              "p95": 174.3,
+              "max": 174.3
+            },
+            "sendToView": {
+              "count": 6,
+              "p50": 100.8,
+              "p95": 165.2,
+              "max": 165.2
+            },
+            "viewToPaint": {
+              "count": 6,
+              "p50": 19.2,
+              "p95": 279.2,
+              "max": 279.2
+            },
+            "inputToPaint": {
+              "count": 6,
+              "p50": 146.9,
+              "p95": 380.2,
+              "max": 380.2
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 6,
+              "p50": 0,
+              "p95": 0.2,
+              "max": 0.2
+            },
+            "read": {
+              "count": 6,
+              "p50": 10.2,
+              "p95": 14.2,
+              "max": 14.2
+            },
+            "apply": {
+              "count": 6,
+              "p50": 2.1,
+              "p95": 6.1,
+              "max": 6.1
+            },
+            "store": {
+              "count": 6,
+              "p50": 33.1,
+              "p95": 50.9,
+              "max": 50.9
+            },
+            "presence": {
+              "count": 6,
+              "p50": 0.2,
+              "p95": 7.9,
+              "max": 7.9
+            },
+            "deliver": {
+              "count": 6,
+              "p50": 0.9,
+              "p95": 3.3,
+              "max": 3.3
+            },
+            "publish": {
+              "count": 6,
+              "p50": 0.7,
+              "p95": 11.5,
+              "max": 11.5
+            },
+            "total": {
+              "count": 6,
+              "p50": 49.5,
+              "p95": 79.4,
+              "max": 79.4
+            }
+          }
+        },
+        "play": {
+          "samples": 150,
+          "measured": 150,
+          "background": 0,
+          "outcomes": {
+            "ok": 150,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 150,
+              "p50": 0.3,
+              "p95": 1,
+              "max": 2
+            },
+            "roundTrip": {
+              "count": 150,
+              "p50": 123,
+              "p95": 202,
+              "max": 1472
+            },
+            "sendToView": {
+              "count": 150,
+              "p50": 121.8,
+              "p95": 202,
+              "max": 1472
+            },
+            "viewToPaint": {
+              "count": 150,
+              "p50": 35.1,
+              "p95": 2192.5,
+              "max": 4865.6
+            },
+            "inputToPaint": {
+              "count": 150,
+              "p50": 169.1,
+              "p95": 2292.3,
+              "max": 4954.1
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 150,
+              "p50": 0.1,
+              "p95": 0.1,
+              "max": 0.9
+            },
+            "read": {
+              "count": 150,
+              "p50": 8,
+              "p95": 14,
+              "max": 41.7
+            },
+            "apply": {
+              "count": 150,
+              "p50": 1.3,
+              "p95": 4.4,
+              "max": 13.2
+            },
+            "store": {
+              "count": 150,
+              "p50": 31.1,
+              "p95": 58.7,
+              "max": 1329.7
+            },
+            "presence": {
+              "count": 150,
+              "p50": 0.4,
+              "p95": 2.1,
+              "max": 4.5
+            },
+            "deliver": {
+              "count": 150,
+              "p50": 1.2,
+              "p95": 5.6,
+              "max": 9.6
+            },
+            "publish": {
+              "count": 150,
+              "p50": 1.5,
+              "p95": 4.3,
+              "max": 9
+            },
+            "total": {
+              "count": 150,
+              "p50": 44.7,
+              "p95": 84.7,
+              "max": 1341.2
+            }
+          }
+        },
+        "attack": {
+          "samples": 63,
+          "measured": 63,
+          "background": 0,
+          "outcomes": {
+            "ok": 63,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 63,
+              "p50": 0.6,
+              "p95": 1,
+              "max": 2
+            },
+            "roundTrip": {
+              "count": 63,
+              "p50": 134.1,
+              "p95": 209,
+              "max": 253
+            },
+            "sendToView": {
+              "count": 63,
+              "p50": 131.1,
+              "p95": 209,
+              "max": 253
+            },
+            "viewToPaint": {
+              "count": 63,
+              "p50": 423.2,
+              "p95": 2813.2,
+              "max": 3592.9
+            },
+            "inputToPaint": {
+              "count": 63,
+              "p50": 578,
+              "p95": 2963,
+              "max": 3734.9
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 63,
+              "p50": 0.1,
+              "p95": 0.1,
+              "max": 0.6
+            },
+            "read": {
+              "count": 63,
+              "p50": 7.9,
+              "p95": 16.6,
+              "max": 21.7
+            },
+            "apply": {
+              "count": 63,
+              "p50": 1.2,
+              "p95": 4,
+              "max": 8.8
+            },
+            "store": {
+              "count": 63,
+              "p50": 31.3,
+              "p95": 58,
+              "max": 94.9
+            },
+            "presence": {
+              "count": 63,
+              "p50": 0.4,
+              "p95": 2,
+              "max": 5.5
+            },
+            "deliver": {
+              "count": 63,
+              "p50": 1.2,
+              "p95": 3.8,
+              "max": 27.2
+            },
+            "publish": {
+              "count": 63,
+              "p50": 1.5,
+              "p95": 4.2,
+              "max": 16
+            },
+            "total": {
+              "count": 63,
+              "p50": 44.4,
+              "p95": 88.5,
+              "max": 146.6
+            }
+          }
+        },
+        "choose": {
+          "samples": 357,
+          "measured": 357,
+          "background": 0,
+          "outcomes": {
+            "ok": 357,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 357,
+              "p50": 0.3,
+              "p95": 1,
+              "max": 2
+            },
+            "roundTrip": {
+              "count": 357,
+              "p50": 115,
+              "p95": 200,
+              "max": 1206
+            },
+            "sendToView": {
+              "count": 357,
+              "p50": 113.9,
+              "p95": 200,
+              "max": 1205
+            },
+            "viewToPaint": {
+              "count": 357,
+              "p50": 31,
+              "p95": 88,
+              "max": 1836
+            },
+            "inputToPaint": {
+              "count": 357,
+              "p50": 153.3,
+              "p95": 277,
+              "max": 1941
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 357,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 1.7
+            },
+            "read": {
+              "count": 357,
+              "p50": 7.9,
+              "p95": 14.6,
+              "max": 778.2
+            },
+            "apply": {
+              "count": 357,
+              "p50": 1.1,
+              "p95": 4.5,
+              "max": 10
+            },
+            "store": {
+              "count": 357,
+              "p50": 31.5,
+              "p95": 63.4,
+              "max": 363.7
+            },
+            "presence": {
+              "count": 357,
+              "p50": 0.4,
+              "p95": 2.1,
+              "max": 5.8
+            },
+            "deliver": {
+              "count": 357,
+              "p50": 1.2,
+              "p95": 4.5,
+              "max": 8.1
+            },
+            "publish": {
+              "count": 357,
+              "p50": 1.5,
+              "p95": 5.2,
+              "max": 28.5
+            },
+            "total": {
+              "count": 357,
+              "p50": 45.2,
+              "p95": 82.8,
+              "max": 1146.9
+            }
+          }
+        },
+        "skill": {
+          "samples": 156,
+          "measured": 156,
+          "background": 0,
+          "outcomes": {
+            "ok": 156,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 156,
+              "p50": 1,
+              "p95": 2,
+              "max": 14
+            },
+            "roundTrip": {
+              "count": 156,
+              "p50": 133,
+              "p95": 221,
+              "max": 274
+            },
+            "sendToView": {
+              "count": 156,
+              "p50": 131,
+              "p95": 220,
+              "max": 274
+            },
+            "viewToPaint": {
+              "count": 156,
+              "p50": 35,
+              "p95": 243.6,
+              "max": 416.7
+            },
+            "inputToPaint": {
+              "count": 156,
+              "p50": 179,
+              "p95": 345.2,
+              "max": 537.5
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 156,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 1.1
+            },
+            "read": {
+              "count": 156,
+              "p50": 7.6,
+              "p95": 15.3,
+              "max": 28.1
+            },
+            "apply": {
+              "count": 156,
+              "p50": 0.9,
+              "p95": 4.3,
+              "max": 13.1
+            },
+            "store": {
+              "count": 156,
+              "p50": 30.9,
+              "p95": 56,
+              "max": 175.1
+            },
+            "presence": {
+              "count": 156,
+              "p50": 0.4,
+              "p95": 2.2,
+              "max": 13.2
+            },
+            "deliver": {
+              "count": 156,
+              "p50": 1,
+              "p95": 4,
+              "max": 24.3
+            },
+            "publish": {
+              "count": 156,
+              "p50": 1.4,
+              "p95": 4.6,
+              "max": 26.8
+            },
+            "total": {
+              "count": 156,
+              "p50": 44.7,
+              "p95": 76.4,
+              "max": 189.6
+            }
+          }
+        },
+        "exSkill": {
+          "samples": 1,
+          "measured": 1,
+          "background": 0,
+          "outcomes": {
+            "ok": 1,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 1,
+              "p50": 0.4,
+              "p95": 0.4,
+              "max": 0.4
+            },
+            "roundTrip": {
+              "count": 1,
+              "p50": 105.4,
+              "p95": 105.4,
+              "max": 105.4
+            },
+            "sendToView": {
+              "count": 1,
+              "p50": 103.4,
+              "p95": 103.4,
+              "max": 103.4
+            },
+            "viewToPaint": {
+              "count": 1,
+              "p50": 216.5,
+              "p95": 216.5,
+              "max": 216.5
+            },
+            "inputToPaint": {
+              "count": 1,
+              "p50": 320.3,
+              "p95": 320.3,
+              "max": 320.3
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 1,
+              "p50": 0.1,
+              "p95": 0.1,
+              "max": 0.1
+            },
+            "read": {
+              "count": 1,
+              "p50": 9.7,
+              "p95": 9.7,
+              "max": 9.7
+            },
+            "apply": {
+              "count": 1,
+              "p50": 1.1,
+              "p95": 1.1,
+              "max": 1.1
+            },
+            "store": {
+              "count": 1,
+              "p50": 29,
+              "p95": 29,
+              "max": 29
+            },
+            "presence": {
+              "count": 1,
+              "p50": 0.4,
+              "p95": 0.4,
+              "max": 0.4
+            },
+            "deliver": {
+              "count": 1,
+              "p50": 1,
+              "p95": 1,
+              "max": 1
+            },
+            "publish": {
+              "count": 1,
+              "p50": 1.6,
+              "p95": 1.6,
+              "max": 1.6
+            },
+            "total": {
+              "count": 1,
+              "p50": 43,
+              "p95": 43,
+              "max": 43
+            }
+          }
+        },
+        "reveal": {
+          "samples": 3,
+          "measured": 3,
+          "background": 0,
+          "outcomes": {
+            "ok": 3,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 3,
+              "p50": 0.6,
+              "p95": 1.3,
+              "max": 1.3
+            },
+            "roundTrip": {
+              "count": 3,
+              "p50": 135.9,
+              "p95": 172.4,
+              "max": 172.4
+            },
+            "sendToView": {
+              "count": 3,
+              "p50": 129.2,
+              "p95": 163.3,
+              "max": 163.3
+            },
+            "viewToPaint": {
+              "count": 3,
+              "p50": 43.8,
+              "p95": 51,
+              "max": 51
+            },
+            "inputToPaint": {
+              "count": 3,
+              "p50": 180.6,
+              "p95": 192.9,
+              "max": 192.9
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 3,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 0.1
+            },
+            "read": {
+              "count": 3,
+              "p50": 6,
+              "p95": 11.2,
+              "max": 11.2
+            },
+            "apply": {
+              "count": 3,
+              "p50": 3.2,
+              "p95": 4.3,
+              "max": 4.3
+            },
+            "store": {
+              "count": 3,
+              "p50": 36.6,
+              "p95": 38.4,
+              "max": 38.4
+            },
+            "presence": {
+              "count": 3,
+              "p50": 0.3,
+              "p95": 0.8,
+              "max": 0.8
+            },
+            "deliver": {
+              "count": 3,
+              "p50": 0.8,
+              "p95": 4.4,
+              "max": 4.4
+            },
+            "publish": {
+              "count": 3,
+              "p50": 3,
+              "p95": 4.6,
+              "max": 4.6
+            },
+            "total": {
+              "count": 3,
+              "p50": 52.2,
+              "p95": 58,
+              "max": 58
+            }
+          }
+        },
+        "end": {
+          "samples": 80,
+          "measured": 80,
+          "background": 0,
+          "outcomes": {
+            "ok": 80,
+            "rejected": 0,
+            "timeout": 0,
+            "disconnected": 0,
+            "unpresented": 0
+          },
+          "milliseconds": {
+            "inputToSend": {
+              "count": 80,
+              "p50": 0.5,
+              "p95": 1,
+              "max": 2
+            },
+            "roundTrip": {
+              "count": 80,
+              "p50": 105.6,
+              "p95": 203,
+              "max": 226
+            },
+            "sendToView": {
+              "count": 80,
+              "p50": 105.5,
+              "p95": 202,
+              "max": 226
+            },
+            "viewToPaint": {
+              "count": 80,
+              "p50": 37.8,
+              "p95": 80,
+              "max": 137.2
+            },
+            "inputToPaint": {
+              "count": 80,
+              "p50": 158.7,
+              "p95": 269,
+              "max": 291
+            }
+          },
+          "server": {
+            "queue": {
+              "count": 80,
+              "p50": 0,
+              "p95": 0.1,
+              "max": 0.6
+            },
+            "read": {
+              "count": 80,
+              "p50": 7.4,
+              "p95": 11.4,
+              "max": 16.8
+            },
+            "apply": {
+              "count": 80,
+              "p50": 1.5,
+              "p95": 4.4,
+              "max": 6.2
+            },
+            "store": {
+              "count": 80,
+              "p50": 29.7,
+              "p95": 48.8,
+              "max": 74.9
+            },
+            "presence": {
+              "count": 80,
+              "p50": 0.4,
+              "p95": 2,
+              "max": 3
+            },
+            "deliver": {
+              "count": 80,
+              "p50": 1.1,
+              "p95": 3.4,
+              "max": 6.2
+            },
+            "publish": {
+              "count": 80,
+              "p50": 1.2,
+              "p95": 3.2,
+              "max": 10.5
+            },
+            "total": {
+              "count": 80,
+              "p50": 42.8,
+              "p95": 71.1,
+              "max": 85.4
+            }
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "measuredAt": "2026-12-24T11:25:10.687Z",
+      "web": "https://pplale.vercel.app",
+      "server": "https://pplale-room.youkan.uk",
+      "browser": "159.0.8154.113",
+      "measurements": [
+        {
+          "side": 0,
+          "kind": "openingDraw",
+          "ownPaint": 166.8,
+          "peerPaint": 171.4,
+          "ownEnd": 983,
+          "peerEnd": 954.6
+        },
+        {
+          "side": 0,
+          "kind": "openingDraw",
+          "ownPaint": 146.8,
+          "peerPaint": 152.4,
+          "ownEnd": 946.3,
+          "peerEnd": 952.3
+        },
+        {
+          "side": 0,
+          "kind": "openingDraw",
+          "ownPaint": 129.5,
+          "peerPaint": 135,
+          "ownEnd": 912.1,
+          "peerEnd": 934.3
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 123.5,
+          "peerPaint": 133.7,
+          "ownEnd": 922.9,
+          "peerEnd": 917.1
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 129.5,
+          "peerPaint": 140.1,
+          "ownEnd": 928.9,
+          "peerEnd": 940.1
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 129.2,
+          "peerPaint": 140.4,
+          "ownEnd": 929.5,
+          "peerEnd": 940.3
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 326.5,
+          "peerPaint": 170.6,
+          "ownEnd": null,
+          "peerEnd": 954.4
+        },
+        {
+          "side": 0,
+          "kind": "turnDraw",
+          "ownPaint": 142.7,
+          "peerPaint": 147.8,
+          "ownEnd": 959.3,
+          "peerEnd": 948.1
+        },
+        {
+          "side": 1,
+          "kind": "turnDraw",
+          "ownPaint": 152.9,
+          "peerPaint": 145.5,
+          "ownEnd": 951.6,
+          "peerEnd": 946.3
+        },
+        {
+          "side": 0,
+          "kind": "turnDraw",
+          "ownPaint": 162.4,
+          "peerPaint": 166.6,
+          "ownEnd": 977.5,
+          "peerEnd": 965.6
+        },
+        {
+          "side": 1,
+          "kind": "turnDraw",
+          "ownPaint": 229,
+          "peerPaint": 224.3,
+          "ownEnd": 1044.3,
+          "peerEnd": 1023
+        },
+        {
+          "side": 0,
+          "kind": "turnDraw",
+          "ownPaint": 205.8,
+          "peerPaint": 211,
+          "ownEnd": 1004.8,
+          "peerEnd": 1010.2
+        },
+        {
+          "side": 1,
+          "kind": "turnDraw",
+          "ownPaint": 178.8,
+          "peerPaint": 172.1,
+          "ownEnd": 977.1,
+          "peerEnd": 955.2
+        }
+      ],
+      "samples": [
+        [
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 1.1,
+            "roundTrip": 141,
+            "sendToView": 133.6,
+            "viewToPaint": 31.3,
+            "inputToPaint": 166,
+            "server": {
+              "queue": 0.1,
+              "read": 6.1,
+              "apply": 0.3,
+              "store": 27.9,
+              "presence": 0.4,
+              "deliver": 1,
+              "publish": 2,
+              "total": 37.7
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 119.8,
+            "sendToView": 117.2,
+            "viewToPaint": 29.1,
+            "inputToPaint": 146.6,
+            "server": {
+              "queue": 0.1,
+              "read": 5.6,
+              "apply": 0.2,
+              "store": 29,
+              "presence": 0.4,
+              "deliver": 1,
+              "publish": 1.3,
+              "total": 37.7
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 109.1,
+            "sendToView": 107.4,
+            "viewToPaint": 21.7,
+            "inputToPaint": 129.4,
+            "server": {
+              "queue": 0,
+              "read": 5.9,
+              "apply": 0.2,
+              "store": 35,
+              "presence": 0.4,
+              "deliver": 1.1,
+              "publish": 1.6,
+              "total": 44.3
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "keep",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.2,
+            "roundTrip": 111.8,
+            "sendToView": 109.7,
+            "viewToPaint": 35.9,
+            "inputToPaint": 145.8,
+            "server": {
+              "queue": 0.1,
+              "read": 7.1,
+              "apply": 0.5,
+              "store": 24.6,
+              "presence": 1.5,
+              "deliver": 0.8,
+              "publish": 1.2,
+              "total": 35.8
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.4,
+            "roundTrip": 118.6,
+            "sendToView": 116.6,
+            "viewToPaint": 25.5,
+            "inputToPaint": 142.5,
+            "server": {
+              "queue": 0.1,
+              "read": 6.7,
+              "apply": 0.7,
+              "store": 38.7,
+              "presence": 0.5,
+              "deliver": 1.2,
+              "publish": 0.9,
+              "total": 48.8
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 2.4,
+            "roundTrip": 99,
+            "sendToView": 94.4,
+            "viewToPaint": 15.9,
+            "inputToPaint": 112.7,
+            "server": {
+              "queue": 0.1,
+              "read": 7.1,
+              "apply": 1,
+              "store": 25.3,
+              "presence": 0.5,
+              "deliver": 1.1,
+              "publish": 0.8,
+              "total": 35.8
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.7,
+            "roundTrip": 130.8,
+            "sendToView": 130.1,
+            "viewToPaint": 31.2,
+            "inputToPaint": 162,
+            "server": {
+              "queue": 0.1,
+              "read": 13.2,
+              "apply": 1.6,
+              "store": 40.4,
+              "presence": 0.5,
+              "deliver": 1,
+              "publish": 0.8,
+              "total": 57.7
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 1.3,
+            "roundTrip": 116.3,
+            "sendToView": 112.5,
+            "viewToPaint": 12.3,
+            "inputToPaint": 126.1,
+            "server": {
+              "queue": 0,
+              "read": 6.8,
+              "apply": 0.8,
+              "store": 36.8,
+              "presence": 1,
+              "deliver": 0.8,
+              "publish": 0.7,
+              "total": 47.1
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111500000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 182,
+            "sendToView": 179.8,
+            "viewToPaint": 25.3,
+            "inputToPaint": 205.4,
+            "server": {
+              "queue": 0.1,
+              "read": 14.3,
+              "apply": 0.6,
+              "store": 44.5,
+              "presence": 1.4,
+              "deliver": 1,
+              "publish": 0.8,
+              "total": 62.6
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111500000,
+            "background": false,
+            "inputToSend": 0.6,
+            "roundTrip": 184.9,
+            "sendToView": 180.7,
+            "viewToPaint": 15.2,
+            "inputToPaint": 196.5,
+            "server": {
+              "queue": 0.1,
+              "read": 6.7,
+              "apply": 0.9,
+              "store": 29.6,
+              "presence": 0.4,
+              "deliver": 0.9,
+              "publish": 2.7,
+              "total": 41.3
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          }
+        ],
+        [
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 104.3,
+            "sendToView": 102.8,
+            "viewToPaint": 19.8,
+            "inputToPaint": 122.9,
+            "server": {
+              "queue": 0.1,
+              "read": 6.5,
+              "apply": 0.2,
+              "store": 26.8,
+              "presence": 1.3,
+              "deliver": 2.3,
+              "publish": 0.8,
+              "total": 38.1
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.1,
+            "roundTrip": 103.9,
+            "sendToView": 100.4,
+            "viewToPaint": 28.9,
+            "inputToPaint": 129.4,
+            "server": {
+              "queue": 0.1,
+              "read": 8.3,
+              "apply": 0.2,
+              "store": 25.9,
+              "presence": 0.2,
+              "deliver": 0.7,
+              "publish": 1.8,
+              "total": 37.2
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 104.4,
+            "sendToView": 102.6,
+            "viewToPaint": 26.2,
+            "inputToPaint": 129.1,
+            "server": {
+              "queue": 0,
+              "read": 6.6,
+              "apply": 0.2,
+              "store": 27.8,
+              "presence": 0.2,
+              "deliver": 2,
+              "publish": 2.1,
+              "total": 39
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 148,
+            "sendToView": 142.6,
+            "viewToPaint": 33.4,
+            "inputToPaint": 176.3,
+            "server": {
+              "queue": 0,
+              "read": 6.5,
+              "apply": 0.2,
+              "store": 25.7,
+              "presence": 0.2,
+              "deliver": 2.6,
+              "publish": 2.8,
+              "total": 38
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "keep",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.2,
+            "roundTrip": 170,
+            "sendToView": 168.1,
+            "viewToPaint": 28.9,
+            "inputToPaint": 197.2,
+            "server": {
+              "queue": 0,
+              "read": 5.6,
+              "apply": 2.7,
+              "store": 25.3,
+              "presence": 1.4,
+              "deliver": 0.7,
+              "publish": 1.7,
+              "total": 37.4
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 116.8,
+            "sendToView": 116,
+            "viewToPaint": 36.3,
+            "inputToPaint": 152.6,
+            "server": {
+              "queue": 0.7,
+              "read": 7.1,
+              "apply": 3.6,
+              "store": 27.3,
+              "presence": 1.1,
+              "deliver": 3.7,
+              "publish": 3.5,
+              "total": 47
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111440000,
+            "background": false,
+            "inputToSend": 1.4,
+            "roundTrip": 160.6,
+            "sendToView": 159.9,
+            "viewToPaint": 22.1,
+            "inputToPaint": 183.4,
+            "server": {
+              "queue": 0,
+              "read": 5.7,
+              "apply": 2.2,
+              "store": 28,
+              "presence": 0.2,
+              "deliver": 0.7,
+              "publish": 2.7,
+              "total": 39.7
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111500000,
+            "background": false,
+            "inputToSend": 0.4,
+            "roundTrip": 200.4,
+            "sendToView": 198.8,
+            "viewToPaint": 29.7,
+            "inputToPaint": 228.9,
+            "server": {
+              "queue": 0,
+              "read": 9.2,
+              "apply": 1.9,
+              "store": 26.5,
+              "presence": 1.6,
+              "deliver": 0.8,
+              "publish": 3,
+              "total": 43
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111500000,
+            "background": false,
+            "inputToSend": 0.7,
+            "roundTrip": 113.9,
+            "sendToView": 110,
+            "viewToPaint": 15.6,
+            "inputToPaint": 126.3,
+            "server": {
+              "queue": 0,
+              "read": 7.5,
+              "apply": 1,
+              "store": 31.8,
+              "presence": 0.2,
+              "deliver": 1.1,
+              "publish": 2.9,
+              "total": 44.6
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111500000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 144.2,
+            "sendToView": 143.3,
+            "viewToPaint": 34.9,
+            "inputToPaint": 178.5,
+            "server": {
+              "queue": 0,
+              "read": 10.5,
+              "apply": 0.6,
+              "store": 50.9,
+              "presence": 0.2,
+              "deliver": 2.6,
+              "publish": 1.3,
+              "total": 66
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "measuredAt": "2026-12-24T11:26:37.929Z",
+      "web": "https://pplale.vercel.app",
+      "server": "https://pplale-room.youkan.uk",
+      "browser": "159.0.8154.113",
+      "measurements": [
+        {
+          "side": 0,
+          "kind": "openingDraw",
+          "ownPaint": 126,
+          "peerPaint": 130.3,
+          "ownEnd": 941.2,
+          "peerEnd": 930.1
+        },
+        {
+          "side": 0,
+          "kind": "openingDraw",
+          "ownPaint": 129.8,
+          "peerPaint": 135.2,
+          "ownEnd": 929.6,
+          "peerEnd": 935.3
+        },
+        {
+          "side": 0,
+          "kind": "openingDraw",
+          "ownPaint": 113.4,
+          "peerPaint": 134.9,
+          "ownEnd": 896.3,
+          "peerEnd": 935
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 127.7,
+          "peerPaint": 138.3,
+          "ownEnd": 944.3,
+          "peerEnd": 921.8
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 146.7,
+          "peerPaint": 157.4,
+          "ownEnd": 946.4,
+          "peerEnd": 957.3
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 280.4,
+          "peerPaint": 277,
+          "ownEnd": 1063.8,
+          "peerEnd": 1074.9
+        },
+        {
+          "side": 1,
+          "kind": "openingDraw",
+          "ownPaint": 332.6,
+          "peerPaint": 154.7,
+          "ownEnd": null,
+          "peerEnd": 970.8
+        },
+        {
+          "side": 0,
+          "kind": "turnDraw",
+          "ownPaint": 127.6,
+          "peerPaint": 149.4,
+          "ownEnd": 927.2,
+          "peerEnd": 948.9
+        },
+        {
+          "side": 1,
+          "kind": "turnDraw",
+          "ownPaint": 162,
+          "peerPaint": 173,
+          "ownEnd": 961.1,
+          "peerEnd": 973.4
+        },
+        {
+          "side": 0,
+          "kind": "turnDraw",
+          "ownPaint": 129.2,
+          "peerPaint": 134.1,
+          "ownEnd": 928.1,
+          "peerEnd": 933.7
+        },
+        {
+          "side": 1,
+          "kind": "turnDraw",
+          "ownPaint": 162.2,
+          "peerPaint": 158.4,
+          "ownEnd": 960.9,
+          "peerEnd": 955.6
+        },
+        {
+          "side": 0,
+          "kind": "turnDraw",
+          "ownPaint": 194.1,
+          "peerPaint": 199.4,
+          "ownEnd": 994.1,
+          "peerEnd": 982.2
+        },
+        {
+          "side": 1,
+          "kind": "turnDraw",
+          "ownPaint": 145.5,
+          "peerPaint": 140.5,
+          "ownEnd": 945.5,
+          "peerEnd": 940.1
+        }
+      ],
+      "samples": [
+        [
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 1.8,
+            "roundTrip": 100.4,
+            "sendToView": 97.7,
+            "viewToPaint": 25.4,
+            "inputToPaint": 124.9,
+            "server": {
+              "queue": 0.1,
+              "read": 7.2,
+              "apply": 0.3,
+              "store": 24.7,
+              "presence": 0.4,
+              "deliver": 0.9,
+              "publish": 0.8,
+              "total": 34.5
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 108,
+            "sendToView": 102.9,
+            "viewToPaint": 26.4,
+            "inputToPaint": 129.6,
+            "server": {
+              "queue": 0.1,
+              "read": 7.9,
+              "apply": 0.3,
+              "store": 27.2,
+              "presence": 0.5,
+              "deliver": 1.1,
+              "publish": 1.7,
+              "total": 38.8
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.2,
+            "roundTrip": 94.7,
+            "sendToView": 92.5,
+            "viewToPaint": 20.7,
+            "inputToPaint": 113.4,
+            "server": {
+              "queue": 0,
+              "read": 5.9,
+              "apply": 0.2,
+              "store": 23.3,
+              "presence": 0.6,
+              "deliver": 0.9,
+              "publish": 0.9,
+              "total": 31.8
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "keep",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.2,
+            "roundTrip": 208.8,
+            "sendToView": 206.2,
+            "viewToPaint": 21.6,
+            "inputToPaint": 228,
+            "server": {
+              "queue": 0,
+              "read": 37.4,
+              "apply": 2.8,
+              "store": 41.7,
+              "presence": 0.5,
+              "deliver": 1,
+              "publish": 1.7,
+              "total": 85.1
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 105,
+            "sendToView": 101.2,
+            "viewToPaint": 25.8,
+            "inputToPaint": 127.3,
+            "server": {
+              "queue": 0.1,
+              "read": 7.5,
+              "apply": 0.9,
+              "store": 29.1,
+              "presence": 0.5,
+              "deliver": 0.8,
+              "publish": 2.5,
+              "total": 41.5
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 1.1,
+            "roundTrip": 112.6,
+            "sendToView": 112.2,
+            "viewToPaint": 14,
+            "inputToPaint": 127.3,
+            "server": {
+              "queue": 0,
+              "read": 8.8,
+              "apply": 1,
+              "store": 38.1,
+              "presence": 0.5,
+              "deliver": 0.6,
+              "publish": 1,
+              "total": 50
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 97.2,
+            "sendToView": 97,
+            "viewToPaint": 31.8,
+            "inputToPaint": 129.1,
+            "server": {
+              "queue": 0.1,
+              "read": 7.5,
+              "apply": 0.5,
+              "store": 26.2,
+              "presence": 0.4,
+              "deliver": 1.1,
+              "publish": 1.4,
+              "total": 37.2
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 163.7,
+            "sendToView": 163,
+            "viewToPaint": 18.1,
+            "inputToPaint": 181.4,
+            "server": {
+              "queue": 0,
+              "read": 5.6,
+              "apply": 0.7,
+              "store": 27.7,
+              "presence": 0.5,
+              "deliver": 0.6,
+              "publish": 0.7,
+              "total": 35.9
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.7,
+            "roundTrip": 172.4,
+            "sendToView": 170,
+            "viewToPaint": 23,
+            "inputToPaint": 193.7,
+            "server": {
+              "queue": 0.1,
+              "read": 6.2,
+              "apply": 0.5,
+              "store": 30.2,
+              "presence": 0.6,
+              "deliver": 0.6,
+              "publish": 0.9,
+              "total": 39.2
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.5,
+            "roundTrip": 102.5,
+            "sendToView": 101.9,
+            "viewToPaint": 10.2,
+            "inputToPaint": 112.6,
+            "server": {
+              "queue": 0,
+              "read": 6.7,
+              "apply": 1.5,
+              "store": 30.2,
+              "presence": 1,
+              "deliver": 0.8,
+              "publish": 1.4,
+              "total": 41.6
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          }
+        ],
+        [
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.4,
+            "roundTrip": 105.8,
+            "sendToView": 103.7,
+            "viewToPaint": 22.9,
+            "inputToPaint": 127,
+            "server": {
+              "queue": 0,
+              "read": 10.8,
+              "apply": 0.2,
+              "store": 25.7,
+              "presence": 0.2,
+              "deliver": 2.2,
+              "publish": 2.8,
+              "total": 42
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.2,
+            "roundTrip": 122.1,
+            "sendToView": 121.5,
+            "viewToPaint": 24.8,
+            "inputToPaint": 146.5,
+            "server": {
+              "queue": 0,
+              "read": 6.7,
+              "apply": 0.6,
+              "store": 24.1,
+              "presence": 0.6,
+              "deliver": 0.7,
+              "publish": 2.7,
+              "total": 35.4
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.1,
+            "roundTrip": 256.3,
+            "sendToView": 252.6,
+            "viewToPaint": 27.5,
+            "inputToPaint": 280.2,
+            "server": {
+              "queue": 0,
+              "read": 21.2,
+              "apply": 0.2,
+              "store": 61.7,
+              "presence": 1,
+              "deliver": 11.8,
+              "publish": 8.3,
+              "total": 104.2
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "openingDraw",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.6,
+            "roundTrip": 128.6,
+            "sendToView": 122.9,
+            "viewToPaint": 37.2,
+            "inputToPaint": 160.7,
+            "server": {
+              "queue": 0,
+              "read": 9.2,
+              "apply": 0.2,
+              "store": 31.1,
+              "presence": 0.2,
+              "deliver": 0.8,
+              "publish": 3,
+              "total": 44.5
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "keep",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.2,
+            "roundTrip": 143.4,
+            "sendToView": 140.7,
+            "viewToPaint": 22,
+            "inputToPaint": 162.9,
+            "server": {
+              "queue": 0.1,
+              "read": 9.5,
+              "apply": 0.5,
+              "store": 35.6,
+              "presence": 0.4,
+              "deliver": 2.7,
+              "publish": 3.4,
+              "total": 52.1
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.4,
+            "roundTrip": 139.9,
+            "sendToView": 138,
+            "viewToPaint": 23.4,
+            "inputToPaint": 161.8,
+            "server": {
+              "queue": 0,
+              "read": 12,
+              "apply": 2,
+              "store": 25.9,
+              "presence": 0.2,
+              "deliver": 1.5,
+              "publish": 0.4,
+              "total": 42.1
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.4,
+            "roundTrip": 196.2,
+            "sendToView": 195.9,
+            "viewToPaint": 16.7,
+            "inputToPaint": 213,
+            "server": {
+              "queue": 0,
+              "read": 6.1,
+              "apply": 1.8,
+              "store": 28,
+              "presence": 1.8,
+              "deliver": 0.9,
+              "publish": 3.3,
+              "total": 41.8
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 128.1,
+            "sendToView": 125.4,
+            "viewToPaint": 36.3,
+            "inputToPaint": 162,
+            "server": {
+              "queue": 0.1,
+              "read": 7.4,
+              "apply": 3,
+              "store": 38.3,
+              "presence": 0.2,
+              "deliver": 2.4,
+              "publish": 0.8,
+              "total": 52.2
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "end",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.3,
+            "roundTrip": 106.9,
+            "sendToView": 103.2,
+            "viewToPaint": 9.4,
+            "inputToPaint": 112.9,
+            "server": {
+              "queue": 0,
+              "read": 5,
+              "apply": 0.7,
+              "store": 27.7,
+              "presence": 1.5,
+              "deliver": 2,
+              "publish": 0.6,
+              "total": 37.7
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          },
+          {
+            "kind": "choose",
+            "outcome": "ok",
+            "at": 1798111560000,
+            "background": false,
+            "inputToSend": 0.1,
+            "roundTrip": 114,
+            "sendToView": 113.5,
+            "viewToPaint": 31.8,
+            "inputToPaint": 145.4,
+            "server": {
+              "queue": 0,
+              "read": 8.2,
+              "apply": 1.6,
+              "store": 35.8,
+              "presence": 0.2,
+              "deliver": 1.8,
+              "publish": 0.8,
+              "total": 48.5
+            },
+            "presentation": {
+              "resolutionWait": 0
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

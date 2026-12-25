@@ -20,7 +20,7 @@ export function HandDock() {
   const cardName = useCardName();
   // The mulligan screen shows the hand itself, except while its replacements are drawn from the table.
   // (A spectator has no mulligan screen, so the hand stays on the table.)
-  if (!me.hand.length && !editing || game.phase === 'mulligan' && !mulligan.remaining && !remote?.watching) return null;
+  if (!me.hand.length && !editing || mulligan.show) return null;
   const revealChoice = ours && pending?.actor === view ? pending.reveal : undefined;
   const revealing = !!revealChoice, draft = revealChoice?.selected ?? [];
   const inRevealedGroup = (uid: string) => game.cards[uid].revealed || draft.includes(uid);

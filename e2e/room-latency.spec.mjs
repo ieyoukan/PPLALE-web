@@ -213,7 +213,11 @@ for (const kind of ['opening', 'effect']) test(`${kind} room draws overlap after
   await freeze(page);
   await click(deck);
   await expect.poll(() => room.requests.length).toBe(1);
+  const sleeve = page.locator('[data-draw-lift]');
+  await expect(sleeve).toHaveAttribute('data-draw-lift', kind === 'opening' ? 'yojo' : 'sweet');
+  await expect(sleeve.locator('img')).toHaveCount(0);
   await page.clock.runFor(350);
+  await expect(page.locator('[data-draw-flight]')).toHaveCount(0);
   await expect(deck).toBeDisabled();
   await deck.evaluate(button => button.click());
   expect(room.requests).toHaveLength(1);
@@ -221,7 +225,8 @@ for (const kind of ['opening', 'effect']) test(`${kind} room draws overlap after
   room.reply();
   await page.clock.runFor(40);
   await expect(page.locator('[data-hand-list] [data-hand]')).toHaveCount(1);
-  await expect(page.locator('[data-draw-flight]')).toHaveCount(1);
+  await expect(sleeve).toHaveCount(0);
+  await expect(page.locator('[data-draw-flight]')).toHaveCSS('animation-duration', '0.8s');
   await expect(deck).toBeEnabled();
   await click(deck);
   await expect.poll(() => room.requests.length).toBe(2);
@@ -281,4 +286,37 @@ test('discard and exile drafts send nothing until confirmed; refusal stops the r
   await expect(page.getByRole('alert').filter({hasText:'盤面が更新されました'})).toBeVisible();
   await page.waitForTimeout(300);expect(room.requests).toHaveLength(2);
   await expect(card(a)).toBeVisible();await expect(card(c)).toBeVisible();
+});
+
+test('a rejected draw drops only the sleeve and keeps the hand and deck unchanged', async ({ page }) => {
+  const initial = arena();
+  initial.phase = 'opening';
+  initial.openingRemaining = [3, 4];
+  const room = await board(page, initial);
+  const deck = page.locator('[data-deck="0-yojo"]');
+  const count = await deck.getAttribute('aria-label');
+  await deck.click();
+  await expect(page.locator('[data-draw-lift]')).toBeVisible();
+  await expect.poll(() => room.requests.length).toBe(1);
+  room.reply('操作を送れませんでした');
+  await expect(page.locator('[data-draw-lift], [data-draw-flight], [data-hand]')).toHaveCount(0);
+  await expect(deck).toBeEnabled();
+  await expect(deck).toHaveAttribute('aria-label', count);
+});
+
+test('the last opening card flies to the hand before the exchange screen replaces it', async ({ page }) => {
+  const initial = arena({ me: { hand: ['y_1', 'y_2'] } });
+  initial.phase = 'opening';
+  initial.openingRemaining = [1, 0];
+  const room = await board(page, initial);
+  await freeze(page);
+  await click(page.locator('[data-deck="0-yojo"]'));
+  await expect.poll(() => room.requests.length).toBe(1);
+  room.reply();
+  await page.clock.runFor(100);
+  await expect(page.locator('[data-draw-flight]')).toHaveCSS('animation-duration', '0.8s');
+  await expect(page.locator('[data-hand-list] [data-hand]')).toHaveCount(3);
+  await expect(page.locator('[data-mulligan-card]')).toHaveCount(0);
+  await page.clock.runFor(1100);
+  await expect(page.locator('[data-mulligan-card]')).toHaveCount(3);
 });
