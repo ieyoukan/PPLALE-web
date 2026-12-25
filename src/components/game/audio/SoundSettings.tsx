@@ -21,7 +21,7 @@ export function SoundSettings() {
     <VolumeRow icon="music" label="BGM" volume={bgm} onChange={setBgm} />
     <MatchMusicRow />
     <VolumeRow icon="sparkle" label={t('効果音')} volume={se} onChange={setSe} onSettle={() => gameAudio().play('land')} />
-    <VolumeRow icon="chat" label={t('ボイス')} volume={voice} onChange={setVoice} onSettle={() => gameAudio().playShurei(1, true)}>
+    <VolumeRow icon="chat" label={t('ボイス')} volume={voice} onChange={setVoice} onSettle={() => gameAudio().playSkill('p_6', 1, true)}>
       <SoundToggle compact label={t('ボイス')} enabled={voice > 0} toggle={() => gameAudio().toggleVoice()}
         title={t(voice ? 'ボイスをOFFにする' : 'ボイスをONにする')} />
     </VolumeRow>

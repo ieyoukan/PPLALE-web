@@ -70,7 +70,7 @@ class GameAudio {
   private musicGain: GainNode | null = null;
   private voice?: SkillVoice;
   private lastVoiceVolume?: number;
-  private hasShurei = false;
+  private voicePlayers: string[] = [];
   private effects: GainNode | null = null;
   private playing: BgmTrack | null = null;
   private scene: BgmScene = 'home';
@@ -110,7 +110,7 @@ class GameAudio {
     } else if (channel === 'voice') {
       this.voice?.output.gain.setTargetAtTime(this.volume('voice'), now, 0.02);
       if (!this.volume('voice')) this.stopVoice();
-      else if (!previous && this.hasShurei) this.voice?.preload();
+      else if (!previous) this.voice?.preload(this.voicePlayers);
     } else this.effects?.gain.setTargetAtTime(this.volumes!.se * SE_LEVEL, now, 0.02);
     this.changed();
   }
@@ -162,7 +162,7 @@ class GameAudio {
         this.voice.output.gain.value = this.volume('voice');
         this.musicFade = context.createGain();
         this.musicGain.connect(this.musicFade).connect(this.voice.duck);
-        if (this.hasShurei && this.volume('voice')) this.voice.preload();
+        if (this.volume('voice')) this.voice.preload(this.voicePlayers);
         this.effects = context.createGain();
         this.effects.gain.value = this.volume('se') * SE_LEVEL;
         this.effects.connect(context.destination);
@@ -197,13 +197,13 @@ class GameAudio {
     this.setVolume('voice', this.volume('voice') ? 0 : (level && level > 0 ? level : DEFAULT_VOLUMES.voice));
   }
 
-  prepareShurei(present: boolean) {
-    this.hasShurei = present;
-    if (present && this.volume('voice')) this.voice?.preload();
+  prepareVoices(playables: string[]) {
+    this.voicePlayers = playables;
+    if (this.volume('voice')) this.voice?.preload(playables);
   }
 
-  playShurei(index: number, preview = false) {
-    if (this.volume('voice') && !document.hidden) void this.voice?.play(index, preview);
+  playSkill(playable: string, index: number, preview = false) {
+    if (this.volume('voice') && !document.hidden) void this.voice?.play(playable, index, preview);
   }
 
   stopVoice() { this.voice?.stop(); }

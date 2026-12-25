@@ -320,3 +320,24 @@ test('the last opening card flies to the hand before the exchange screen replace
   await page.clock.runFor(1100);
   await expect(page.locator('[data-mulligan-card]')).toHaveCount(3);
 });
+
+test('ちょりの回避はルームの相手にも攻撃対象の位置で一度だけ見える', async ({ page }) => {
+  const initial = arena({ me: { field: ['y_20'] }, foe: { playable: 'p_8', field: ['y_9', 'y_9'] } });
+  const uid = field(initial)[0], target = field(initial, 1)[1];
+  initial.cards[target].keywords.push('evade');
+  initial.cards[target].evasion = 6;
+  const room = await board(page, initial);
+  await page.locator(`[data-unit="${uid}"]`).click();
+  const card = page.locator(`[data-unit="${target}"]`);
+  await card.click();
+  await expect.poll(() => room.requests.length).toBe(1);
+  const state = room.reply();
+  expect(state.pending.task.op).toBe('skillReaction');
+  expect(viewFor(state, 0).pending.task.subject).toBeUndefined();
+  const die = page.locator('[data-skill-mark="wing"]');
+  await expect(die).toHaveCount(0);
+  room.opponent({ type: 'choose', actor: 1, option: '1' });
+  await expect(die).toHaveCount(1);
+  const unit = await card.boundingBox(), mark = await die.boundingBox();
+  expect(Math.abs(mark.x - unit.x - unit.width / 2)).toBeLessThan(1);
+});

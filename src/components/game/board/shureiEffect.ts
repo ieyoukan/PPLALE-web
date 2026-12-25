@@ -1,5 +1,6 @@
-import type { Command, GameState, Side } from '@pplale/game-core';
+import type { Command, GameState } from '@pplale/game-core';
 import { stageRect } from '../stage/stageSpace';
+import type { Cast } from './skillEffect';
 import type { Rect } from './presenters';
 
 const spells = ['charge', 'moon', 'rain', 'zero', 'veil', 'flare'] as const;
@@ -10,7 +11,6 @@ export type ShureiEffect = {
   delay: number;
   freeze: number;
 };
-export type Cast = { index: number; actor: Side; at: number };
 
 // Capture positions before cards leave the field. A target is only known on the following choice.
 export function shureiEffect(root: HTMLElement, game: GameState, command: Command, cast: Cast,

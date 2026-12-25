@@ -10,6 +10,7 @@ import { sideName, useBoardContext } from '../board/BoardContext';
 import { FlyingCard } from '../BoardPieces';
 import { aimPath } from '../board/useCardDrag';
 import { GameCard } from '../GameCard';
+import { SkillMarks } from './SkillMarks';
 import { ShureiMagic } from './ShureiMagic';
 import { TurnAnnouncement } from '../TurnAnnouncement';
 import styles from '../BoardEmulator.module.css';
@@ -46,8 +47,9 @@ export function HeldCard() {
 export function AnimationLayer() {
   const board = useBoardContext();
   const { t, gameText } = useI18n();
-  const { spell, lift, liftedCard, strike, flights, turnNotice, hits, pops, choiceNote } = board.animations;
+  const { spell, skillMarks, lift, liftedCard, strike, flights, turnNotice, hits, pops, choiceNote } = board.animations;
   return <>
+    {skillMarks.map(cue => <SkillMarks key={cue.id} spots={cue.spots} />)}
     {spell && <ShureiMagic key={spell.id} effect={spell} />}
     {turnNotice && <TurnAnnouncement key={turnNotice.id} notice={turnNotice} />}
     {strike && <div className={styles.strikeLayer}>

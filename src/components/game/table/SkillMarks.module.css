@@ -1,0 +1,66 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  pointer-events: none;
+  overflow: hidden;
+  stroke: var(--brand-cocoa-deep);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 0;
+}
+.spot svg { position: absolute; width: 72px; overflow: visible; }
+.spot[data-small] svg { width: 45px; }
+.lift { animation: float 1040ms ease-out var(--start) both; }
+.stamp { animation: stamp 860ms ease-out var(--start) both; }
+.spot .rays {
+  width: 103px;
+  fill: none;
+  stroke: var(--brand-cream);
+  stroke-width: 4;
+  animation: shine 510ms ease-out calc(var(--start) + 105ms) both;
+}
+.spot .spark {
+  width: 33px;
+  fill: var(--brand-vanilla);
+  stroke: var(--brand-paper);
+  stroke-width: 6;
+  animation: glint 790ms ease-out both;
+}
+@keyframes float {
+  0% { opacity: 0; transform: translateY(16px) scale(.28); }
+  23% { opacity: 1; transform: scale(1.09); }
+  38%, 68% { opacity: 1; transform: translateY(-3px); }
+  100% { opacity: 0; transform: translateY(-21px) scale(.8); }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: translateY(-32px) scale(1.25); }
+  18% { opacity: 1; transform: translateY(3px) scale(1.04, .91); }
+  32%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(.67); }
+}
+@keyframes shine {
+  from { opacity: 0; transform: scale(.54); }
+  28% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.22); }
+}
+@keyframes glint {
+  from { opacity: 0; transform: scale(.2); }
+  38% { opacity: 1; transform: translateY(-5px); }
+  to { opacity: 0; transform: translateY(-26px) scale(.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rays, .spark { display: none; }
+  .stamp, .lift { animation: fade 660ms linear var(--start) both; }
+}
+@keyframes fade {
+  0%, 100% { opacity: 0; }
+  15%, 75% { opacity: 1; }
+}
