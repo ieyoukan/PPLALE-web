@@ -70,6 +70,7 @@ export const expandedOps: OpTable = {
         run(fx, t) {
             const avoided = (t.value ?? 0) >= (fx.s.cards[t.target!].evasion ?? 5);
             if (avoided) fx.note(`${fx.defOf(t.target!).name}がおにごっこで回避`);
+            else if (t.value !== undefined) fx.note(`${fx.defOf(t.target!).name}のおにごっこ失敗（出目${t.value}）`);
             fx.next({ ...t.resume!, checked: true, ...(avoided ? { blockedTarget: t.target } : {}) });
         },
     },

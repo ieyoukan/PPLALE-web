@@ -32,6 +32,7 @@ const samples = {
   'ストラがお昼寝場所へ': 'Sutora went to the napping place',
   'リンネがあみのを攻撃': 'Rinne attacked Amino',
   'ちょりがおにごっこで攻撃を回避': 'Tyori dodged the attack with Tag',
+  'ちょりのおにごっこ失敗（出目3）': 'Tyori failed to dodge with Tag (rolled 3)',
   '効果耐性：破壊を無効化': 'Effect immunity: destruction blocked',
   '行動のないターンが3回続いたため試合終了：お菓子ポイント 4 対 4（同数のため後攻の勝利）': 'No actions for 3 turns, so the match ends: sweets points 4 to 4 (a tie goes to the second player)',
   'Exスキルを獲得：dice': "Gained Ex Skill: Bear doesn't roll dice",
