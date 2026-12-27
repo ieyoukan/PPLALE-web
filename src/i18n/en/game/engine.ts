@@ -452,6 +452,7 @@ export const patterns: [RegExp, string][] = [
   [/^(.+)を手札上限のため除外$/, '$1 was removed (hand limit)'],
   [/^(.+)がおにごっこで攻撃を回避$/, '$1 dodged the attack with Tag'],
   [/^(.+)がおにごっこで回避$/, '$1 dodged with Tag'],
+  [/^(.+)のおにごっこ失敗（出目([1-6])）$/, '$1 failed to dodge with Tag (rolled $2)'],
   [/^(.+?)が(.+)を攻撃$/, '$1 attacked $2'],
   [/^ぶらんちゃんが「(.+)」の効果を不発にしてお昼寝場所へ送りました$/, 'Blan-chan canceled "$1" and sent her to the napping place'],
   [/^(.+)を奪いました$/, 'Took $1'],
