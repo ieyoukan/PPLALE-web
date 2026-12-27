@@ -89,5 +89,11 @@ jobs:
       - name: Generate and verify deck images
         run: pnpm run test:deck-images
 
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Test card gallery zoom in Chromium
+        run: pnpm run test:e2e e2e/card-gallery-zoom.spec.mjs --reporter=line
+
       - name: Check for vulnerabilities
         run: pnpm audit --audit-level=moderate || true

@@ -35,6 +35,6 @@ export default function CardGallery() {
       <button onClick={event => { trigger.current = event.currentTarget; setOpen(id); }} aria-label={cardName(id, displayCards[id].name)}><GameCard id={id} sizes="(max-width: 700px) 30vw, 180px" /></button>
     </li>)}</ul>
   </div>
-    {card && <CardDetail card={card} onClose={() => setOpen(null)} isInDeck={false} returnFocusRef={trigger} />}
+    {card && <CardDetail card={card} onClose={() => setOpen(null)} isInDeck={false} returnFocusRef={trigger} fillMobileViewport />}
   </>;
 }

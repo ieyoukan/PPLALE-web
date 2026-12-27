@@ -20,10 +20,11 @@ interface CardDetailProps {
   returnFocusRef?: RefObject<HTMLElement | null>;
   /** Beside the card: its fruit, kind, cost and stats, and its effect in the current language. */
   details?: boolean;
+  fillMobileViewport?: boolean;
 }
 
 /** 共通のカード拡大表示。画面全体への配置・回転・表裏の切り替えと、構築用の任意の操作を扱う。 */
-export default function CardDetail({ card, onClose, canAddToDeck, onAddToDeck, isInDeck, handleCardRemove, returnFocusRef, details }: CardDetailProps) {
+export default function CardDetail({ card, onClose, canAddToDeck, onAddToDeck, isInDeck, handleCardRemove, returnFocusRef, details, fillMobileViewport }: CardDetailProps) {
   const { locale, t, fruitLabel, cardTypeLabel } = useI18n();
   const cardRef = useRef<HTMLDivElement>(null), overlayRef = useRef<HTMLDivElement>(null);
   const closeOnEscape = useEffectEvent(onClose);
@@ -56,7 +57,7 @@ export default function CardDetail({ card, onClose, canAddToDeck, onAddToDeck, i
   };
   const buildCard = card.fruit !== 'none' ? card : null;
   const canAdd = buildCard ? canAddToDeck?.(buildCard) ?? false : false;
-  return createPortal(<div ref={overlayRef} data-card-detail className={styles.backdrop}
+  return createPortal(<div ref={overlayRef} data-card-detail data-fill-mobile-viewport={fillMobileViewport || undefined} className={styles.backdrop}
     onClick={event => { event.stopPropagation(); onClose(); }} onKeyDown={trapFocus} onPointerMove={tilt}>
     <div role="dialog" aria-modal="true" aria-label={locale === 'ja' ? `${card.name}の拡大表示` : `Enlarged view of ${card.name}`} className={styles.dialog} data-details={details || undefined} onClick={event => event.stopPropagation()}>
       <div className={styles.cardShell}>
