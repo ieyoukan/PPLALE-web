@@ -62,7 +62,15 @@ export const orangeYojo: CardScripts = {
         onPlay(ctx) { ctx.queue('heal', { amount: 1 }); step(ctx, 'search'); },
         effect(ctx, t) {
             if (t.step === 'search') {
-                if (!t.target) return ctx.pick('Exスキルを含むカードを選んでください', [...ctx.me.yojo, ...ctx.me.sweet].filter(uid => (ctx.defOf(uid).effect ?? '').includes('Exスキル')), t);
+                if (!t.target) {
+                    // shortcut: Match the printed JA/EN grant wording; extend if a catalog uses a new form.
+                    const eligible = [...ctx.me.yojo, ...ctx.me.sweet].filter(uid => {
+                        const effect = ctx.defOf(uid).effect ?? '';
+                        return /Exスキル(?:「[^」]+」|【[^】]+】)を(?:得る|付与する)/.test(effect)
+                            || /\b(?:add|gains?) the Ex Skill (?:“|\[)/i.test(effect);
+                    });
+                    return ctx.pick('Exスキルを含むカードを選んでください', eligible, t);
+                }
                 const uid = t.target; take(ctx, uid, ctx.me.yojo.includes(uid) ? 'yojo' : 'sweet', true);
                 ctx.die({ ...t, target: undefined, step: 'discount', subject: uid });
             } else if ((t.value ?? 0) >= 5) ctx.s.cards[t.subject!].costDelta--;

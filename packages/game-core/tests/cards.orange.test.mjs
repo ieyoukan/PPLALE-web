@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { applyCommand, buildPosition, canPlay, costOf, fruitsOf, legalMoves, positionOf, restoreGame } from '../dist/index.js';
 import { arena, catalog, choose, draws, field, hand, idsOf, newest, optionIds, playFirst, run, stats } from './helpers.mjs';
 const end = s => run(s, { type: 'end', actor: s.active });
@@ -72,9 +73,31 @@ test('y_128 氷花: four tops go one each to hand/deck/nap/exile; exile triggers
   for (let i = 0; i < 4; i++) { s = choose(s, tops[i]); s = choose(s, ['hand', 'yojo', 'nap', 'exile'][i]); }
   s = draws(s); assert.ok(hand(s).includes(tops[0])); assert.ok(s.players[0].yojo.includes(tops[1])); assert.ok(s.players[0].nap.includes(tops[2])); assert.ok(s.players[0].exile.includes(tops[3])); assert.equal(s.players[1].points, 10);
 });
-test('y_129 ちさと: heals, searches by Ex text, then chosen 1d6 discounts the card', () => {
+test('y_129 ちさと: heals, reveals a search result, then chosen 1d6 discounts it', () => {
   let s = arena({ me: { hand: ['y_129'], yojo: ['y_52'], points: 8 } }); const top = s.players[0].yojo[0]; s.players[0].exSkills = { dice: { uses: 1 } };
   s = choose(playFirst(s, 'y_129'), top); s = choose(s, '6'); assert.equal(s.players[0].points, 9); assert.equal(s.cards[top].revealed, true); assert.equal(costOf(s, top, catalog, 0), 3);
+});
+test('y_129 ちさと: only offers cards that grant an Ex Skill, in either catalog', () => {
+  const granting = ['y_52', 'y_107', 'y_121', 'y_123', 'y_132', 'y_140', 'y_142', 'y_143'];
+  const s = arena({ me: { hand: ['y_129'], yojo: ['y_34', 'y_50', 'y_55', 'y_129', ...granting] } });
+  assert.deepEqual(idsOf(s, optionIds(playFirst(s, 'y_129'))), granting);
+
+  const { yojo } = JSON.parse(readFileSync(new URL('../../../src/data/en/yojo.json', import.meta.url)));
+  const english = { ...catalog, ...Object.fromEntries(yojo.map(({ id, effect }) => [id, { ...catalog[id], effect }])) };
+  const result = applyCommand(s, { type: 'play', actor: 0, uid: hand(s)[0] }, english);
+  assert.equal(result.error, undefined);
+  assert.deepEqual(idsOf(s, optionIds(result.state)), granting);
+});
+test('y_129 ちさと: heals without prompting or rolling when there are no eligible cards', () => {
+  let s = arena({ me: { hand: ['y_129'], yojo: ['y_50'], points: 8 } });
+  const deck = [...s.players[0].yojo];
+  s.players[0].exSkills = { dice: { uses: 1 } };
+  s = playFirst(s, 'y_129');
+  assert.equal(s.pending, null);
+  assert.equal(s.players[0].points, 9);
+  assert.equal(s.players[0].exSkills.dice.uses, 1);
+  assert.deepEqual(s.players[0].yojo, deck);
+  assert.deepEqual(hand(s), []);
 });
 test('y_130 ぅぁゃょ: optional two nap exiles trigger effects and give +2/+2 plus a draw', () => {
   let s = arena({ me: { hand: ['y_130'], nap: ['y_116', 'y_9'] } }); const nap = [...s.players[0].nap]; s = choose(playFirst(s, 'y_130'), 'yes'); for (const uid of nap) s = choose(s, uid); s = draws(s);
